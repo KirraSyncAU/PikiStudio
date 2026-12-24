@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -147,7 +147,8 @@
     }
   </style>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="apple-touch-icon" href="assets/logo.svg" />
   <meta name="theme-color" content="#0a0712" />
 </head>
 <body class="flex flex-col h-screen w-screen bg-surface-950 text-zinc-100 select-none">
@@ -157,9 +158,7 @@
     <!-- Home Header -->
     <header class="sticky top-0 z-10 h-14 shrink-0 bg-surface-950/85 backdrop-blur-md border-b border-surface-800 px-4 sm:px-8 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-300 via-yellow-400 to-purple-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
-          <i data-lucide="scissors" class="w-4 h-4 text-zinc-950 stroke-[2.5]"></i>
-        </div>
+        <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-xl shadow-lg shadow-purple-500/30" />
         <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-yellow-200 to-purple-300 bg-clip-text text-transparent">PikiStudio</span>
         <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/35">MIT Open Source</span>
       </div>
@@ -262,9 +261,7 @@
         <i data-lucide="home" class="w-4 h-4"></i>
       </button>
       <button id="btn-about" class="flex items-center gap-2 shrink-0 group focus:outline-none" title="About PikiStudio (Open Source)">
-        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-yellow-300 via-yellow-400 to-purple-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition">
-          <i data-lucide="scissors" class="w-4 h-4 text-zinc-950 stroke-[2.5]"></i>
-        </div>
+        <img src="assets/logo.svg" alt="PikiStudio logo" class="w-7 h-7 rounded-lg shadow-lg shadow-purple-500/30 group-hover:scale-105 transition" />
         <span class="font-extrabold tracking-tight text-sm sm:text-base bg-gradient-to-r from-yellow-200 to-purple-300 bg-clip-text text-transparent">PikiStudio</span>
       </button>
       <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/35 whitespace-nowrap">
@@ -272,6 +269,7 @@
       </span>
       <input id="project-name-input" type="text" value="My PikiStudio Project"
         class="hidden sm:block bg-surface-800 hover:bg-surface-700 focus:bg-surface-800 border border-transparent focus:border-purple-400/60 rounded-md px-2 py-1 text-xs font-medium text-zinc-200 outline-none w-36 md:w-48 truncate transition" />
+      <span id="save-status" class="hidden lg:inline text-[10px] text-zinc-500 whitespace-nowrap" title="Projects and imported media autosave on this device">Autosave on this device</span>
     </div>
 
     <!-- Center: Undo/Redo + Aspect Ratio -->
@@ -641,9 +639,11 @@
           <div class="space-y-1.5">
             <label class="text-zinc-400 font-medium">Format</label>
             <select id="export-format" class="w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-zinc-100 outline-none focus:border-yellow-400">
-              <option value="webm" selected>Video (.webm VP9/VP8)</option>
+              <option value="mp4" selected>MP4 (.mp4 H.264) — recommended</option>
+              <option value="webm">WebM (.webm VP9/VP8)</option>
               <option value="png">8K/Current Frame (.png)</option>
             </select>
+            <p id="export-format-note" class="text-[11px] text-zinc-500 leading-relaxed"></p>
           </div>
         </div>
 
@@ -671,7 +671,7 @@
         </div>
       </div>
       <div class="px-5 py-3.5 bg-surface-850 border-t border-surface-700/80 flex justify-end gap-2">
-        <button id="btn-cancel-export" data-close="modal-export" class="px-3.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-200 text-xs font-medium transition">Cancel</button>
+        <button id="btn-cancel-export" type="button" class="px-3.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-200 text-xs font-medium transition">Cancel</button>
         <button id="btn-start-export" class="px-4 py-2 rounded-lg bg-gradient-to-r from-yellow-400 to-purple-500 hover:from-yellow-300 hover:to-purple-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Start Export
         </button>
@@ -703,12 +703,10 @@
     <div class="bg-surface-900 border border-surface-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-surface-700/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-300 to-purple-400 flex items-center justify-center">
-            <i data-lucide="scissors" class="w-4 h-4 text-zinc-950 stroke-[2.5]"></i>
-          </div>
+          <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-lg" />
           <div>
             <h2 class="font-extrabold text-base leading-tight">PikiStudio Studio</h2>
-            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v1.0</p>
+            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.2.0</p>
           </div>
         </div>
         <button data-close="modal-about" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -791,6 +789,8 @@
   <div id="toast-container" class="fixed top-14 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    // If the icon CDN is unreachable (offline first load), keep the app working.
+    if (!window.lucide) window.lucide = { createIcons() {} };
     /* =====================================================================
        PIKISTUDIO — Free Open-Source Browser Video Editor
        Zero subscriptions • Zero watermarks • Up to 8K local export
@@ -1326,21 +1326,190 @@
     let pendingDeleteId = null;
     let deferredInstallPrompt = null;
 
+    /* Durable saving: projects + imported media blobs live in IndexedDB
+       (survives localStorage/cache clears). localStorage keeps a lightweight
+       mirror of project metadata for older versions / fallback. */
+    let projectsCache = null;
+    let idbPromise = null;
+    const persistedMediaKeys = new Set();
+
+    function setSaveStatus(msg, isError = false) {
+      const el = document.getElementById('save-status');
+      if (el) {
+        el.textContent = msg;
+        el.className = `hidden lg:inline text-[10px] whitespace-nowrap ${isError ? 'text-red-300 font-semibold' : 'text-zinc-500'}`;
+      }
+    }
+    function reportSaveError(err) {
+      const quota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message || err)));
+      const msg = quota
+        ? 'Save failed: device storage is full. Free space or delete old projects — recent changes may not be saved.'
+        : 'Save failed: project could not be stored on this device. Recent changes may not be saved.';
+      setSaveStatus(msg, true);
+      showToast(msg, 'error');
+      console.error('PikiStudio save error', err);
+    }
+    function idbOpen() {
+      if (!window.indexedDB) return Promise.reject(new Error('IndexedDB unavailable'));
+      if (!idbPromise) {
+        idbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open('pikistudio-db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('media')) {
+              const ms = db.createObjectStore('media', { keyPath: 'key' });
+              ms.createIndex('projectId', 'projectId', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      return idbPromise;
+    }
+    function idbRun(storeNames, mode, work) {
+      return idbOpen().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(storeNames, mode);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+        work(tx);
+      }));
+    }
+    function idbGetAll(store) {
+      return idbOpen().then(db => new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      }));
+    }
+    function idbMediaForProject(projectId) {
+      return idbOpen().then(db => new Promise((resolve, reject) => {
+        const req = db.transaction('media', 'readonly').objectStore('media').index('projectId').getAll(projectId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      }));
+    }
+    async function idbPersistProject(entry) {
+      const referenced = new Set((entry.clips || []).map(c => c.mediaId).filter(Boolean));
+      const mediaToStore = state.uploadedMedia.filter(m =>
+        referenced.has(m.id) && (m.blob || (m.url && (m.url.startsWith('data:') || /^https?:/i.test(m.url)))));
+      await idbRun(['projects', 'media'], 'readwrite', tx => {
+        tx.objectStore('projects').put(entry);
+        const ms = tx.objectStore('media');
+        for (const m of mediaToStore) {
+          const key = `${entry.id}:${m.id}`;
+          if (persistedMediaKeys.has(key)) continue;
+          ms.put({
+            key, id: m.id, projectId: entry.id, name: m.name, type: m.type,
+            duration: m.duration, mime: m.blob?.type || m.mime || '',
+            blob: m.blob || null,
+            dataUrl: (!m.blob && m.url && m.url.startsWith('data:')) ? m.url : null,
+            remoteUrl: (!m.blob && m.url && /^https?:/i.test(m.url)) ? m.url : null,
+          });
+          persistedMediaKeys.add(key);
+        }
+      });
+      setSaveStatus('Saved on this device ✓');
+    }
+    async function idbSyncProjectList(list) {
+      const keep = new Set(list.map(p => p.id));
+      const existing = await idbGetAll('projects');
+      const removed = existing.filter(p => !keep.has(p.id)).map(p => p.id);
+      await idbRun(['projects', 'media'], 'readwrite', tx => {
+        const ps = tx.objectStore('projects');
+        list.forEach(p => ps.put(p));
+        removed.forEach(id => ps.delete(id));
+        if (removed.length) {
+          const idx = tx.objectStore('media').index('projectId');
+          removed.forEach(id => {
+            const cur = idx.openCursor(IDBKeyRange.only(id));
+            cur.onsuccess = () => { const c = cur.result; if (c) { c.delete(); c.continue(); } };
+          });
+        }
+      });
+    }
+    async function idbCopyProjectMedia(fromId, toId) {
+      const records = await idbMediaForProject(fromId);
+      if (!records.length) return;
+      await idbRun(['media'], 'readwrite', tx => {
+        const ms = tx.objectStore('media');
+        records.forEach(r => ms.put({ ...r, key: `${toId}:${r.id}`, projectId: toId }));
+      });
+    }
+    async function idbInitProjects() {
+      try {
+        if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+        const stored = await idbGetAll('projects');
+        const merged = new Map();
+        [...getSavedProjects(), ...stored].forEach(p => {
+          if (!p || !p.id) return;
+          const prev = merged.get(p.id);
+          if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) merged.set(p.id, p);
+        });
+        projectsCache = [...merged.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 30);
+        try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsCache)); } catch (_) {}
+        await idbSyncProjectList(projectsCache); // migrate localStorage-only projects in
+        setSaveStatus('Saved on this device ✓');
+        renderHomeProjects();
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        // IndexedDB blocked (private mode etc.): keep localStorage behaviour, say so.
+        setSaveStatus('Durable saving unavailable in this browser — using basic local save', true);
+        console.warn('PikiStudio IndexedDB unavailable', err);
+      }
+    }
+    function createMediaElement(type, url) {
+      return new Promise(resolve => {
+        let el;
+        if (type === 'image') { el = new Image(); }
+        else if (type === 'video') { el = document.createElement('video'); el.playsInline = true; el.muted = true; el.preload = 'auto'; }
+        else { el = document.createElement('audio'); el.preload = 'auto'; }
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(el); } };
+        el.onload = finish; el.onloadedmetadata = finish; el.oncanplay = finish; el.onerror = finish;
+        el.src = url;
+        setTimeout(finish, 2500);
+      });
+    }
+    async function restoreProjectMedia(project) {
+      let records = [];
+      try { records = await idbMediaForProject(project.id); } catch (_) { records = []; }
+      for (const r of records) {
+        persistedMediaKeys.add(`${project.id}:${r.id}`);
+        if (state.uploadedMedia.some(m => m.id === r.id)) continue;
+        const url = r.blob ? URL.createObjectURL(r.blob) : (r.dataUrl || r.remoteUrl);
+        if (!url) continue;
+        const element = await createMediaElement(r.type, url);
+        state.uploadedMedia.push({ id: r.id, name: r.name, type: r.type, url, element, duration: r.duration, blob: r.blob || null, mime: r.mime });
+      }
+      const wanted = new Set((project.clips || []).map(c => c.mediaId).filter(Boolean));
+      const missing = [...wanted].filter(id => !state.uploadedMedia.some(m => m.id === id));
+      if (missing.length) {
+        showToast(`${missing.length} imported media file(s) could not be restored (saved before durable saving). Re-import them to continue.`, 'error');
+      }
+      return records.length;
+    }
+
     function getSavedProjects() {
+      if (projectsCache) return projectsCache;
       try {
         const raw = localStorage.getItem(PROJECTS_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        projectsCache = Array.isArray(parsed) ? parsed : [];
       } catch (e) {
-        return [];
+        projectsCache = [];
       }
+      return projectsCache;
     }
 
     function setSavedProjects(list) {
+      projectsCache = list.slice(0, 30);
       try {
-        localStorage.setItem(PROJECTS_KEY, JSON.stringify(list));
-      } catch (e) { /* ignore storage quota errors in restricted frames */ }
+        localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsCache));
+      } catch (e) { /* mirror only; IndexedDB is the durable store */ }
+      idbSyncProjectList(projectsCache).catch(reportSaveError);
     }
 
     function serializeCurrentProject() {
@@ -1354,7 +1523,7 @@
         duration: getTotalDuration(),
         clipCount: state.clips.length,
         thumbColor: firstVideo?.color || '#9333ea',
-        clips: state.clips.map(c => ({ ...c })),
+        clips: state.clips.map(c => { const copy = { ...c }; delete copy.element; if (copy.url && String(copy.url).startsWith('blob:')) delete copy.url; return copy; }),
       };
     }
 
@@ -1363,7 +1532,9 @@
       const entry = serializeCurrentProject();
       const list = getSavedProjects().filter(p => p.id !== entry.id);
       list.unshift(entry);
-      setSavedProjects(list.slice(0, 30));
+      projectsCache = list.slice(0, 30);
+      try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsCache)); } catch (_) {}
+      idbPersistProject(entry).catch(reportSaveError);
       if (!silent) showToast('Saved to Existing Projects', 'success');
     }
 
@@ -1422,9 +1593,10 @@
       showToast('Loaded PikiStudio Demo Showcase', 'success');
     }
 
-    function openExistingProject(projId) {
+    async function openExistingProject(projId) {
       const p = getSavedProjects().find(item => item.id === projId);
       if (!p) return;
+      await restoreProjectMedia(p);
       state.projectId = p.id;
       state.projectName = p.projectName || 'Untitled Project';
       state.aspectRatio = p.aspectRatio || '16:9';
@@ -1490,6 +1662,7 @@
           const copy = { ...p, id: genId('proj'), projectName: `${p.projectName} Copy`, updatedAt: Date.now() };
           all.unshift(copy);
           setSavedProjects(all);
+          idbCopyProjectMedia(p.id, copy.id).catch(reportSaveError);
           renderHomeProjects();
           lucide.createIcons();
           showToast('Project duplicated');
@@ -3802,7 +3975,7 @@
 
         const finalize = (element, url, dur) => {
           if (state.uploadedMedia.some(m => m.id === mId)) return;
-          const item = { id: mId, name: file.name, type: kind, url, element, duration: dur };
+          const item = { id: mId, name: file.name, type: kind, url, element, duration: dur, blob: file, mime: file.type || '' };
           state.uploadedMedia.push(item);
           if (state.activeTab === 'media') renderLeftDrawer();
           addUploadedMediaToTimeline(item);
@@ -4138,6 +4311,53 @@
 
     /* ---------------- REAL 8K EXPORT & SOCIAL SHARE ENGINE ---------------- */
     let isExporting = false;
+    let exportCancelRequested = false;
+    let activeRecorder = null;
+
+    /* MP4 (H.264) via the browser's native recorder where supported.
+       Never relabel WebM as .mp4: unsupported browsers get an honest
+       WebM fallback, named .webm, with a visible note. */
+    const MP4_MIME_CANDIDATES = [
+      'video/mp4;codecs=avc1.640028,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=avc1',
+      'video/mp4',
+    ];
+    const WEBM_MIME_CANDIDATES = [
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+    ];
+    function pickExportMime(format) {
+      const supported = m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m);
+      if (format === 'mp4') {
+        const mime = MP4_MIME_CANDIDATES.find(supported);
+        if (mime) return { mime, ext: 'mp4', label: 'MP4 (H.264)', fallback: false };
+        const webm = WEBM_MIME_CANDIDATES.find(supported) || 'video/webm';
+        return { mime: webm, ext: 'webm', label: 'WebM', fallback: true };
+      }
+      const mime = WEBM_MIME_CANDIDATES.find(supported) || 'video/webm';
+      return { mime, ext: 'webm', label: 'WebM', fallback: false };
+    }
+    function updateExportFormatNote() {
+      const note = document.getElementById('export-format-note');
+      const sel = document.getElementById('export-format');
+      if (!note || !sel) return;
+      if (sel.value === 'mp4') {
+        const pick = pickExportMime('mp4');
+        note.textContent = pick.fallback
+          ? '⚠ This browser cannot encode MP4, so export will save a WebM (.webm) file instead. For MP4, use a current Chrome, Edge or Safari.'
+          : 'MP4 (H.264) — plays on phones, TVs and upload platforms.';
+        note.className = `text-[11px] leading-relaxed ${pick.fallback ? 'text-amber-300 font-medium' : 'text-zinc-500'}`;
+      } else if (sel.value === 'webm') {
+        note.textContent = 'WebM — smaller files, best in browsers; some phones/TVs cannot play it.';
+        note.className = 'text-[11px] text-zinc-500 leading-relaxed';
+      } else {
+        note.textContent = 'PNG snapshot of the current frame.';
+        note.className = 'text-[11px] text-zinc-500 leading-relaxed';
+      }
+    }
+    window.PikiStudioExport = { pickExportMime };
     let exportDestination = 'device'; // 'device' | 'youtube' | 'shorts' | 'tiktok'
 
     const SOCIAL_DEST_CONFIG = {
@@ -4209,7 +4429,8 @@
         syncExportARPills();
         document.getElementById('export-resolution').value = cfg.res;
         document.getElementById('export-fps').value = cfg.fps;
-        document.getElementById('export-format').value = 'webm';
+        document.getElementById('export-format').value = 'mp4';
+        updateExportFormatNote();
         document.getElementById('export-bitrate').value = String(cfg.bitrate);
         document.getElementById('export-bitrate-label').textContent = `${cfg.bitrate} Mbps`;
         updateExportHint();
@@ -4273,9 +4494,15 @@
       const statusTxt = document.getElementById('export-status-text');
       const pctTxt = document.getElementById('export-percent-text');
       const startBtn = document.getElementById('btn-start-export');
+      const pick = pickExportMime(format);
+      if (pick.fallback) {
+        showToast('This browser cannot encode MP4 — exporting WebM (.webm) instead.', 'error');
+      }
       progressWrap.classList.remove('hidden');
       startBtn.disabled = true;
       isExporting = true;
+      exportCancelRequested = false;
+      document.getElementById('btn-cancel-export').textContent = 'Cancel export';
       ensureAudioCtx();
       triggeredSfxKeys.clear();
       lastBeatKey = '';
@@ -4285,9 +4512,7 @@
         mediaStreamDest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
       }
 
-      let mime = 'video/webm;codecs=vp9,opus';
-      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
-      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+      const mime = pick.mime;
 
       let recorder;
       try {
@@ -4296,11 +4521,23 @@
         recorder = new MediaRecorder(stream);
       }
 
+      activeRecorder = recorder;
       const chunks = [];
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = async () => {
-        const blob = new Blob(chunks, { type: mime });
-        const fileName = `${safeFilename()}-${exportDestination !== 'device' ? exportDestination + '-' : ''}${targetH}p-${fps}fps.webm`;
+        activeRecorder = null;
+        syncUploadedMediaPlayback(false);
+        document.getElementById('btn-cancel-export').textContent = 'Cancel';
+        if (exportCancelRequested) {
+          isExporting = false;
+          startBtn.disabled = false;
+          progressWrap.classList.add('hidden');
+          showToast('Export cancelled — no file saved.');
+          return;
+        }
+        const actualMime = recorder.mimeType || mime;
+        const blob = new Blob(chunks, { type: actualMime });
+        const fileName = `${safeFilename()}-${exportDestination !== 'device' ? exportDestination + '-' : ''}${targetH}p-${fps}fps.${pick.ext}`;
         const url = URL.createObjectURL(blob);
         const cfg = SOCIAL_DEST_CONFIG[exportDestination] || SOCIAL_DEST_CONFIG.device;
         const captionTitle = (document.getElementById('social-title-input')?.value || state.projectName || 'My PikiStudio Video').trim();
@@ -4310,7 +4547,7 @@
         let sharedViaNative = false;
         if (exportDestination !== 'device' && navigator.share && navigator.canShare) {
           try {
-            const shareFile = new File([blob], fileName, { type: blob.type || 'video/webm' });
+            const shareFile = new File([blob], fileName, { type: blob.type || actualMime });
             if (navigator.canShare({ files: [shareFile] })) {
               copyTextSafe(combinedCaption);
               await navigator.share({ files: [shareFile], title: captionTitle, text: captionDesc });
@@ -4332,7 +4569,7 @@
         progressWrap.classList.add('hidden');
         document.getElementById('modal-export').classList.add('hidden');
         if (exportDestination === 'device') {
-          showToast(`Export complete! ${dims.w}×${dims.h} WebM (0 watermark)`, 'success');
+          showToast(`Export complete! ${dims.w}×${dims.h} ${pick.label} (0 watermark)`, 'success');
         } else if (sharedViaNative) {
           showToast(`Shared to ${exportDestination.toUpperCase()}! Caption copied.`, 'success');
         } else {
@@ -4342,11 +4579,21 @@
 
       const total = getTotalDuration();
       const startMs = performance.now();
-      statusTxt.textContent = `Rendering ${dims.w}×${dims.h} @ ${fps}fps…`;
+      statusTxt.textContent = `Rendering ${pick.label} ${dims.w}×${dims.h} @ ${fps}fps…`;
+      for (const m of state.uploadedMedia) {
+        if (m.element && (m.type === 'video' || m.type === 'audio')) {
+          try { m.element.currentTime = 0; } catch (_) {}
+        }
+      }
+      syncUploadedMediaPlayback(true);
       recorder.start(100);
 
       const tick = () => {
         if (!isExporting) return;
+        if (exportCancelRequested) {
+          try { recorder.stop(); } catch (_) {}
+          return;
+        }
         const elapsed = (performance.now() - startMs) / 1000;
         const pct = Math.min(100, Math.round((elapsed / total) * 100));
         progressBar.style.width = `${pct}%`;
@@ -4475,7 +4722,17 @@
     document.getElementById('btn-zoom-out').onclick = () => { state.zoom = Math.max(35, state.zoom - 20); document.getElementById('timeline-zoom').value = state.zoom; renderTimeline(); };
 
     // Modals
-    document.getElementById('btn-open-export').onclick = () => { updateExportHint(); document.getElementById('modal-export').classList.remove('hidden'); };
+    document.getElementById('btn-open-export').onclick = () => { updateExportHint(); updateExportFormatNote(); document.getElementById('modal-export').classList.remove('hidden'); };
+    document.getElementById('export-format').addEventListener('change', updateExportFormatNote);
+    document.getElementById('btn-cancel-export').onclick = () => {
+      if (isExporting && activeRecorder) {
+        exportCancelRequested = true;
+        document.getElementById('export-status-text').textContent = 'Cancelling…';
+        try { activeRecorder.stop(); } catch (_) {}
+      } else {
+        document.getElementById('modal-export').classList.add('hidden');
+      }
+    };
     document.getElementById('btn-shortcuts').onclick = () => document.getElementById('modal-shortcuts').classList.remove('hidden');
     document.getElementById('btn-about').onclick = () => document.getElementById('modal-about').classList.remove('hidden');
     document.querySelectorAll('[data-close]').forEach(btn => {
@@ -4565,6 +4822,12 @@
     });
 
     window.addEventListener('resize', () => { renderTimeline(); updateTransformOverlay(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && state.hasEditedCurrent) saveCurrentProjectToLibrary(true);
+    });
+    window.addEventListener('beforeunload', () => {
+      if (state.hasEditedCurrent) saveCurrentProjectToLibrary(true);
+    });
 
     /* ---------------- HOME & DOWNLOAD WIRING ---------------- */
     document.getElementById('btn-home-new-project').onclick = () => startNewBlankProject(homeSelectedAR);
@@ -4618,6 +4881,7 @@
       renderTimeline();
       renderInspector();
       renderHomeProjects();
+      idbInitProjects();
       setupCanvasTransformInteractions();
       lucide.createIcons();
     });
