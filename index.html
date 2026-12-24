@@ -350,6 +350,12 @@
       <button data-tab="animation" class="rail-tab flex flex-col items-center justify-center w-12 h-12 rounded-xl text-[10px] font-medium gap-1 text-zinc-400 hover:text-zinc-100 hover:bg-surface-800 transition">
         <i data-lucide="orbit" class="w-4 h-4"></i><span>Animate</span>
       </button>
+      <button data-tab="captions" class="rail-tab flex flex-col items-center justify-center w-12 h-12 rounded-xl text-[10px] font-medium gap-1 text-zinc-400 hover:text-zinc-100 hover:bg-surface-800 transition" title="Captions & subtitles">
+        <i data-lucide="subtitles" class="w-4 h-4"></i><span>Captions</span>
+      </button>
+      <button data-tab="templates" class="rail-tab flex flex-col items-center justify-center w-12 h-12 rounded-xl text-[10px] font-medium gap-1 text-zinc-400 hover:text-zinc-100 hover:bg-surface-800 transition" title="Templates, looks & stickers">
+        <i data-lucide="layout-template" class="w-4 h-4"></i><span>Templates</span>
+      </button>
     </nav>
 
     <!-- LEFT ASSET DRAWER -->
@@ -396,6 +402,14 @@
           <div id="preview-badge" class="absolute top-2 left-2 pointer-events-none flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/55 backdrop-blur-sm text-[10px] font-mono text-zinc-300 border border-white/10">
             <span id="preview-res-label">1280×720</span>
             <span class="text-yellow-300 font-semibold">• 0 Watermark</span>
+          </div>
+          <!-- Safe-zone guides: preview only, never burned into export -->
+          <div id="safe-zones" class="hidden absolute inset-0 pointer-events-none z-10" aria-hidden="true">
+            <div class="absolute border border-dashed border-yellow-300/80" style="inset:5%"></div>
+            <div class="absolute border border-dashed border-cyan-300/70" style="inset:10%"></div>
+            <div class="absolute left-1/2 top-0 bottom-0 border-l border-dashed border-white/35"></div>
+            <div class="absolute top-1/2 left-0 right-0 border-t border-dashed border-white/35"></div>
+            <span class="absolute text-[9px] font-mono text-yellow-200 bg-black/55 px-1 rounded" style="left:5.5%;top:5.5%">safe zone</span>
           </div>
           <!-- Drop overlay for drag-and-drop files -->
           <div id="drop-overlay" class="hidden absolute inset-0 bg-purple-600/25 backdrop-blur-sm border-2 border-dashed border-yellow-400 flex flex-col items-center justify-center gap-2 z-30">
@@ -509,6 +523,9 @@
           <div class="flex-1 px-2 flex items-center gap-1.5 text-[10px] font-medium text-violet-300">
             <i data-lucide="music" class="w-3 h-3 shrink-0"></i><span class="truncate">Audio</span>
           </div>
+          <div class="flex-1 px-2 flex items-center gap-1.5 text-[10px] font-medium text-emerald-300">
+            <i data-lucide="subtitles" class="w-3 h-3 shrink-0"></i><span class="truncate">Captions</span>
+          </div>
         </div>
       </div>
 
@@ -524,6 +541,7 @@
             <div data-track="text" class="track-lane flex-1 relative"></div>
             <div data-track="video" class="track-lane flex-1 relative"></div>
             <div data-track="audio" class="track-lane flex-1 relative"></div>
+            <div data-track="captions" class="track-lane flex-1 relative"></div>
           </div>
 
           <!-- Playhead -->
@@ -706,7 +724,7 @@
           <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-lg" />
           <div>
             <h2 class="font-extrabold text-base leading-tight">PikiStudio Studio</h2>
-            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.2.0</p>
+            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.3.0</p>
           </div>
         </div>
         <button data-close="modal-about" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1000,6 +1018,9 @@
       selectedClipId: null,
       uploadedMedia: [], // { id, name, type:'video'|'image'|'audio', url, element, duration }
       clips: [],
+      captions: [], // { id, text, start, end } caption track cues
+      captionStyle: { size: 40, color: '#ffffff', bg: '#000000', bgOpacity: 0.72, position: 'bottom' },
+      showSafeZones: false,
       history: [],
       historyIndex: -1,
     };
@@ -1524,6 +1545,9 @@
         clipCount: state.clips.length,
         thumbColor: firstVideo?.color || '#9333ea',
         clips: state.clips.map(c => { const copy = { ...c }; delete copy.element; if (copy.url && String(copy.url).startsWith('blob:')) delete copy.url; return copy; }),
+        captions: normalizeCaptions(state.captions),
+        captionStyle: normalizeCaptionStyle(state.captionStyle),
+        showSafeZones: !!state.showSafeZones,
       };
     }
 
@@ -1565,6 +1589,7 @@
       state.bgColor = '#0a0712';
       state.playhead = 0;
       state.clips = [];
+      state.captions = []; state.captionStyle = { ...DEFAULT_CAPTION_STYLE }; state.showSafeZones = false; updateSafeZones();
       state.selectedClipId = null;
       state.hasEditedCurrent = true;
       state.history = [];
@@ -1602,6 +1627,9 @@
       state.aspectRatio = p.aspectRatio || '16:9';
       state.bgColor = p.bgColor || '#0a0712';
       state.clips = Array.isArray(p.clips) ? p.clips : [];
+      state.captions = normalizeCaptions(p.captions);
+      state.captionStyle = normalizeCaptionStyle(p.captionStyle);
+      state.showSafeZones = !!p.showSafeZones; updateSafeZones();
       state.selectedClipId = state.clips[0]?.id || null;
       state.playhead = 0;
       state.hasEditedCurrent = true;
@@ -1694,6 +1722,9 @@
         aspectRatio: state.aspectRatio,
         bgColor: state.bgColor,
         clips: state.clips.map(c => ({ ...c })),
+        captions: normalizeCaptions(state.captions),
+        captionStyle: normalizeCaptionStyle(state.captionStyle),
+        showSafeZones: !!state.showSafeZones,
       });
       state.history = state.history.slice(0, state.historyIndex + 1);
       state.history.push(snap);
@@ -1722,6 +1753,9 @@
       state.aspectRatio = data.aspectRatio;
       state.bgColor = data.bgColor;
       state.clips = data.clips;
+      state.captions = normalizeCaptions(data.captions);
+      state.captionStyle = normalizeCaptionStyle(data.captionStyle);
+      state.showSafeZones = !!data.showSafeZones; updateSafeZones();
       if (!state.clips.some(c => c.id === state.selectedClipId)) {
         state.selectedClipId = null;
       }
@@ -1756,6 +1790,7 @@
 
     /* ---------------- DEFAULT DEMO PROJECT ---------------- */
     function loadDefaultProject() {
+      state.captions = []; state.captionStyle = { ...DEFAULT_CAPTION_STYLE }; state.showSafeZones = false; updateSafeZones();
       state.clips = [
         {
           id: genId('v'), track: 'video', kind: 'scene', sceneId: 'scene-sunset',
@@ -1811,8 +1846,9 @@
     }
 
     function getTotalDuration() {
-      if (!state.clips.length) return 10;
-      return Math.max(8, ...state.clips.map(c => c.start + c.duration));
+      const ends = [...state.clips.map(c => c.start + c.duration), ...(state.captions || []).map(c => c.end)];
+      if (!ends.length) return 10;
+      return Math.max(8, ...ends);
     }
 
     /* ---------------- CANVAS SIZING ---------------- */
@@ -2325,7 +2361,9 @@
         targetCtx.scale((clip.flipH ? -1 : 1) * totalScale * xf.flipScaleX, (clip.flipV ? -1 : 1) * totalScale);
         targetCtx.translate(-targetW / 2, -targetH / 2);
 
-        if (clip.kind === 'scene') {
+        if (clip.kind === 'title-card') {
+          drawTitleCard(targetCtx, clip, targetW, targetH);
+        } else if (clip.kind === 'scene') {
           drawProceduralScene(targetCtx, targetW, targetH, clip.sceneId, localT, clip.duration);
         } else if (clip.kind === 'uploaded-video' || clip.kind === 'uploaded-image') {
           const media = state.uploadedMedia.find(m => m.id === clip.mediaId);
@@ -2462,6 +2500,8 @@
             applyChromaKey(src, clip.chromaColor || '#00ff00', clip.chromaSimilarity ?? 0.42, clip.chromaSmoothness ?? 0.12);
           }
           targetCtx.drawImage(src, -targetW / 2, -targetH / 2, targetW, targetH);
+        } else if (clip.kind === 'sticker-shape') {
+          drawShapeSticker(targetCtx, clip, targetH);
         } else if (clip.kind === 'sticker') {
           const baseSize = targetH * 0.18;
           if (clip.isBadge) {
@@ -2537,6 +2577,9 @@
         targetCtx.fillText(displayText, 0, 0);
         targetCtx.restore();
       }
+
+      // 4. Caption track (burned into preview and export alike)
+      drawCaptions(targetCtx, t, targetW, targetH);
 
       targetCtx.restore();
     }
@@ -2892,6 +2935,20 @@
         `;
         attachClipDragHandlers(el, clip);
         lane.appendChild(el);
+      }
+
+      // Caption track cues
+      const capLane = document.querySelector('.track-lane[data-track="captions"]');
+      if (capLane) for (const cue of (state.captions || [])) {
+        const el = document.createElement('button');
+        el.type = 'button'; el.dataset.cueId = cue.id;
+        el.className = 'absolute top-1 bottom-1 rounded-md overflow-hidden border border-emerald-300/50 bg-emerald-500/35 hover:bg-emerald-500/55 text-left px-1.5 transition';
+        el.style.left = `${cue.start * state.zoom}px`;
+        el.style.width = `${Math.max(18, (cue.end - cue.start) * state.zoom)}px`;
+        el.title = cue.text;
+        el.innerHTML = `<span class="text-[10px] font-semibold text-emerald-50 truncate block">${escapeHtml(cue.text)}</span>`;
+        el.onclick = () => { state.playhead = cue.start; state.activeTab = 'captions'; updateTimecodes(); renderFrame(state.playhead); renderLeftDrawer(); };
+        capLane.appendChild(el);
       }
 
       updateTimecodes();
@@ -3265,6 +3322,222 @@
       showToast(`AI Reframed ${adjusted} layer(s) for ${ar}`, 'success');
     }
 
+    /* ---------------- v0.3.0: CAPTIONS, TEMPLATES, SHAPE STICKERS ---------------- */
+    const DEFAULT_CAPTION_STYLE = { size: 40, color: '#ffffff', bg: '#000000', bgOpacity: 0.72, position: 'bottom' };
+    function normalizeCaptionStyle(s) { return { ...DEFAULT_CAPTION_STYLE, ...(s && typeof s === 'object' ? s : {}) }; }
+    function normalizeCaptions(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(c => c && String(c.text || '').trim()).map(c => {
+        const start = Math.max(0, Number(c.start) || 0);
+        let end = Number(c.end); if (!Number.isFinite(end) || end <= start) end = start + 2;
+        return { id: c.id || genId('cap'), text: String(c.text).trim(), start: Number(start.toFixed(3)), end: Number(end.toFixed(3)) };
+      }).sort((a, b) => a.start - b.start);
+    }
+    function sortCaptions() { state.captions.sort((a, b) => a.start - b.start); } // in place: cue row editors hold object refs
+    function addCaptionCue(text, start, end, opts = {}) {
+      const cue = normalizeCaptions([{ text, start, end }])[0];
+      if (!cue) return null;
+      state.captions.push(cue); sortCaptions();
+      if (!opts.silent) { snapshotState(); renderTimeline(); renderFrame(state.playhead); if (state.activeTab === 'captions') renderLeftDrawer(); }
+      return cue;
+    }
+    function deleteCaptionCue(id) {
+      state.captions = state.captions.filter(c => c.id !== id);
+      snapshotState(); renderTimeline(); renderFrame(state.playhead); if (state.activeTab === 'captions') renderLeftDrawer();
+    }
+    function formatCaptionTime(sec, vtt = false) {
+      sec = Math.max(0, Number(sec) || 0);
+      const ms = Math.round((sec - Math.floor(sec)) * 1000);
+      const s = Math.floor(sec) % 60, m = Math.floor(sec / 60) % 60, h = Math.floor(sec / 3600);
+      const p = (n, l = 2) => String(n).padStart(l, '0');
+      return `${p(h)}:${p(m)}:${p(s)}${vtt ? '.' : ','}${p(ms, 3)}`;
+    }
+    function parseCaptionTime(str) {
+      const m = String(str).trim().match(/(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})/);
+      if (!m) return null;
+      return (Number(m[1] || 0) * 3600) + (Number(m[2]) * 60) + Number(m[3]) + (Number(m[4].padEnd(3, '0')) / 1000);
+    }
+    function captionsToSRT(cues = state.captions) {
+      return normalizeCaptions(cues).map((c, i) => `${i + 1}\n${formatCaptionTime(c.start)} --> ${formatCaptionTime(c.end)}\n${c.text}\n`).join('\n');
+    }
+    function captionsToVTT(cues = state.captions) {
+      return 'WEBVTT\n\n' + normalizeCaptions(cues).map(c => `${formatCaptionTime(c.start, true)} --> ${formatCaptionTime(c.end, true)}\n${c.text}\n`).join('\n');
+    }
+    function parseCaptions(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      const cues = [];
+      for (const block of clean.split(/\n\s*\n/)) {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        const ti = lines.findIndex(l => l.includes('-->'));
+        if (ti < 0) continue;
+        const [a, b] = lines[ti].split('-->');
+        const start = parseCaptionTime(a), end = parseCaptionTime((b || '').trim().split(/\s+/)[0]);
+        const txt = lines.slice(ti + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+        if (start !== null && end !== null && txt) cues.push({ text: txt, start, end });
+      }
+      return normalizeCaptions(cues);
+    }
+    function downloadCaptions(format) {
+      if (!state.captions.length) return showToast('Add a caption cue first', 'error');
+      const isVtt = format === 'vtt';
+      const blob = new Blob([isVtt ? captionsToVTT() : captionsToSRT()], { type: isVtt ? 'text/vtt;charset=utf-8' : 'application/x-subrip;charset=utf-8' });
+      triggerDownload(URL.createObjectURL(blob), `${safeFilename()}-captions.${isVtt ? 'vtt' : 'srt'}`);
+      showToast(`Exported ${state.captions.length} caption cue(s) as ${isVtt ? 'WebVTT' : 'SRT'}`, 'success');
+    }
+    function hexToRgba(hex, alpha) {
+      const m = String(hex || '#000000').match(/^#?([0-9a-f]{6})$/i);
+      if (!m) return hex || 'rgba(0,0,0,0.72)';
+      const n = parseInt(m[1], 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, alpha))})`;
+    }
+    function wrapCanvasText(c, text, maxW) {
+      const words = String(text || '').split(/\s+/).filter(Boolean); const lines = []; let line = '';
+      for (const w of words) { const test = line ? line + ' ' + w : w; if (c.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
+      if (line) lines.push(line); return lines.length ? lines : [''];
+    }
+    function drawCaptions(c, t, w, h) {
+      const cue = (state.captions || []).find(x => t >= x.start && t < x.end);
+      if (!cue) return;
+      const st = normalizeCaptionStyle(state.captionStyle);
+      const fontSize = Math.max(12, Math.round((st.size / 720) * h));
+      c.save(); c.font = `700 ${fontSize}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const lines = wrapCanvasText(c, cue.text, w * 0.88);
+      const lineH = fontSize * 1.25, boxH = lines.length * lineH + fontSize * 0.5;
+      const boxW = Math.min(w * 0.94, Math.max(...lines.map(l => c.measureText(l).width)) + fontSize * 0.9);
+      const cy = st.position === 'top' ? h * 0.10 + boxH / 2 : st.position === 'center' ? h / 2 : h * 0.92 - boxH / 2;
+      if (st.bgOpacity > 0) { c.fillStyle = hexToRgba(st.bg, st.bgOpacity); roundRect(c, w / 2 - boxW / 2, cy - boxH / 2, boxW, boxH, fontSize * 0.22); c.fill(); }
+      c.fillStyle = st.color; c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = Math.max(2, fontSize * 0.08);
+      lines.forEach((l, i) => c.fillText(l, w / 2, cy + (i - (lines.length - 1) / 2) * lineH));
+      c.restore();
+    }
+    /* Speech recognition: browser-provided where available. It may use the
+       browser vendor's online service and is not guaranteed offline. */
+    let captionRecognition = null, captionRecBase = 0, captionRecStartedMs = 0;
+    function getSpeechRecognitionCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+    function speechRecognitionSupported() { return !!getSpeechRecognitionCtor(); }
+    function stopCaptionRecognition() { if (captionRecognition) { try { captionRecognition.stop(); } catch (_) {} } }
+    function startCaptionRecognition(onStatus) {
+      const SR = getSpeechRecognitionCtor();
+      const status = onStatus || (() => {});
+      if (!SR) { status('Speech recognition is not supported in this browser. Manual captions below still work. Try Chrome or Edge for voice captions.'); return false; }
+      if (captionRecognition) { stopCaptionRecognition(); return true; }
+      const rec = new SR();
+      rec.continuous = true; rec.interimResults = true; rec.lang = document.getElementById('cap-lang')?.value || 'en-US';
+      captionRecBase = state.playhead; captionRecStartedMs = performance.now();
+      rec.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex || 0; i < ev.results.length; i++) {
+          const res = ev.results[i]; const txt = (res[0]?.transcript || '').trim(); if (!txt) continue;
+          if (res.isFinal) {
+            const dur = Math.max(1.2, Math.min(6, txt.split(/\s+/).length * 0.42));
+            const elapsed = (performance.now() - captionRecStartedMs) / 1000;
+            const start = Math.max(0, captionRecBase + elapsed - dur);
+            addCaptionCue(txt, start, start + dur);
+            status(`Caption added: “${txt}” — still listening, tap Stop when done.`);
+          } else interim += txt + ' ';
+        }
+        if (interim.trim()) status(`Listening… ${interim.trim()}`);
+      };
+      rec.onerror = (ev) => status(`Speech recognition stopped (${ev.error || 'error'}). Manual captions still work; check microphone permission and try Chrome or Edge.`);
+      rec.onend = () => { captionRecognition = null; const b = document.getElementById('btn-cap-speech'); if (b) b.textContent = 'Start voice captions'; };
+      captionRecognition = rec;
+      try { rec.start(); status('Listening… speak now. Captions are timed from the playhead.'); return true; }
+      catch (err) { captionRecognition = null; status('Could not start speech recognition. Manual captions still work.'); return false; }
+    }
+    /* Templates */
+    function updateSafeZones() { const el = document.getElementById('safe-zones'); if (el) el.classList.toggle('hidden', !state.showSafeZones); }
+    function applyAspectPreset(ar) {
+      if (!ASPECT_RATIOS[ar]) return;
+      state.aspectRatio = ar; document.getElementById('aspect-ratio-select').value = ar;
+      resizePreviewCanvas(); snapshotState(); updateSafeZones();
+      showToast(`Canvas set to ${ar}`, 'success');
+    }
+    function applyLook(filterId, target) {
+      const targets = target === 'all' ? state.clips.filter(c => c.track === 'video' && c.kind !== 'title-card')
+        : [getOrPickVideoClip()].filter(c => c && c.kind !== 'title-card');
+      if (!targets.length) return showToast('Add or select a video clip first', 'error');
+      targets.forEach(c => c.filter = filterId);
+      snapshotState(); renderInspector(); renderFrame(state.playhead);
+      const name = FILTER_PRESETS.find(f => f.id === filterId)?.name || filterId;
+      showToast(`Applied “${name}” look to ${targets.length} clip(s)`, 'success');
+    }
+    function insertTitleCard(type, opts = {}) {
+      const duration = Math.max(0.5, Math.min(15, Number(opts.duration) || 3));
+      let start = state.playhead;
+      if (type === 'intro') { state.clips.forEach(c => c.start = Number((c.start + duration).toFixed(3))); state.captions.forEach(c => { c.start += duration; c.end += duration; }); start = 0; }
+      else if (type === 'outro') start = state.clips.reduce((m, c) => Math.max(m, c.start + c.duration), 0);
+      const clip = {
+        id: genId('v'), track: 'video', kind: 'title-card', templateType: type,
+        name: `${type[0].toUpperCase() + type.slice(1)} card`, start: Number(start.toFixed(3)), duration,
+        titleText: opts.title || (type === 'outro' ? 'Thanks for watching' : 'Your Title'),
+        subtitle: opts.subtitle || '', cardBg: opts.bg || '#171127', textColor: opts.textColor || '#ffffff',
+        accentColor: opts.accent || '#facc15', color: opts.bg || '#171127',
+        scale: 1, x: 0, y: 0, rotation: 0, opacity: 1, flipH: false, flipV: false, filter: 'none', effect: 'none', transition: 'fade',
+        brightness: 100, contrast: 100, saturation: 100, sepia: 0, hue: 0, blur: 0, keyframeZoom: 1,
+      };
+      state.clips.push(clip); state.selectedClipId = clip.id; state.playhead = clip.start;
+      snapshotState(); renderTimeline(); renderInspector(); renderFrame(state.playhead); updateTimecodes();
+      showToast(`Inserted ${type} card at ${clip.start.toFixed(1)}s`, 'success');
+      return clip;
+    }
+    function drawTitleCard(c, clip, w, h) {
+      const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, clip.cardBg || '#171127'); g.addColorStop(1, '#0a0712');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = clip.accentColor || '#facc15'; c.fillRect(w * 0.42, h * 0.30, w * 0.16, Math.max(4, h * 0.012));
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = clip.textColor || '#ffffff';
+      let fs = Math.round(h * 0.11); c.font = `800 ${fs}px Inter, sans-serif`;
+      let lines = wrapCanvasText(c, clip.titleText || '', w * 0.86);
+      if (lines.length > 2) { fs = Math.round(h * 0.08); c.font = `800 ${fs}px Inter, sans-serif`; lines = wrapCanvasText(c, clip.titleText || '', w * 0.86); }
+      lines.forEach((l, i) => c.fillText(l, w / 2, h * 0.47 + (i - (lines.length - 1) / 2) * fs * 1.2));
+      if (clip.subtitle) { c.font = `500 ${Math.round(h * 0.045)}px Inter, sans-serif`; c.globalAlpha = 0.85; c.fillText(clip.subtitle, w / 2, h * 0.47 + lines.length * fs * 0.72 + h * 0.05); c.globalAlpha = 1; }
+    }
+    const SHAPE_STICKERS = [
+      { id: 'star', label: 'Star', color: '#facc15' }, { id: 'heart', label: 'Heart', color: '#f43f5e' },
+      { id: 'arrow', label: 'Arrow', color: '#22d3ee' }, { id: 'bolt', label: 'Bolt', color: '#facc15' },
+      { id: 'check', label: 'Check', color: '#22c55e' }, { id: 'burst', label: 'Burst', color: '#a855f7' },
+      { id: 'badge', label: 'Badge', color: '#7e22ce', text: 'NEW' }, { id: 'bubble', label: 'Speech bubble', color: '#ffffff', text: 'Wow!' },
+    ];
+    function shapeStickerSvg(shape, color, text) {
+      const paths = {
+        star: '<path d="M50 4 L61 38 L97 38 L68 59 L79 94 L50 72 L21 94 L32 59 L3 38 L39 38 Z"/>',
+        heart: '<path d="M50 88 C20 64 6 46 6 29 C6 14 17 5 30 5 C40 5 47 11 50 18 C53 11 60 5 70 5 C83 5 94 14 94 29 C94 46 80 64 50 88 Z"/>',
+        arrow: '<path d="M4 38 L58 38 L58 14 L96 50 L58 86 L58 62 L4 62 Z"/>',
+        bolt: '<path d="M56 2 L16 56 L42 56 L34 98 L82 40 L54 40 Z"/>',
+        check: '<circle cx="50" cy="50" r="46"/><path d="M28 52 L44 68 L74 34" fill="none" stroke="#0a0712" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>',
+        burst: '<path d="M50 2 L58 24 L80 10 L76 34 L99 34 L84 50 L99 66 L76 66 L80 90 L58 76 L50 98 L42 76 L20 90 L24 66 L1 66 L16 50 L1 34 L24 34 L20 10 L42 24 Z"/>',
+        badge: '<circle cx="50" cy="50" r="46"/>',
+        bubble: '<path d="M10 12 H90 V66 H48 L28 90 V66 H10 Z"/>',
+      };
+      const label = (shape === 'badge' || shape === 'bubble') ? `<text x="50" y="56" text-anchor="middle" font-size="20" font-weight="800" fill="${shape === 'bubble' ? '#171127' : '#ffffff'}">${escapeHtml(text || '')}</text>` : '';
+      return `<svg viewBox="0 0 100 100" class="w-9 h-9" fill="${color}" aria-hidden="true">${paths[shape] || paths.star}${label}</svg>`;
+    }
+    function addShapeSticker(shapeId) {
+      const def = SHAPE_STICKERS.find(s => s.id === shapeId) || SHAPE_STICKERS[0];
+      const clip = { id: genId('o'), track: 'overlay', kind: 'sticker-shape', shape: def.id, stickerText: def.text || '',
+        stickerColor: def.color, name: `${def.label} sticker`, start: state.playhead, duration: 3, color: def.color,
+        scale: 1, x: 0, y: 0, rotation: 0, opacity: 1, flipH: false, flipV: false };
+      state.clips.push(clip); state.selectedClipId = clip.id;
+      snapshotState(); renderTimeline(); renderInspector(); renderFrame(state.playhead);
+      showToast(`Added ${def.label} sticker — move/scale it in the Inspector`, 'success');
+      return clip;
+    }
+    function drawShapeSticker(c, clip, h) {
+      const s = h * 0.20, u = s / 100; c.save(); c.scale(u, u); c.translate(-50, -50);
+      c.fillStyle = clip.stickerColor || '#facc15'; c.strokeStyle = clip.stickerColor || '#facc15';
+      const poly = pts => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); };
+      if (clip.shape === 'star') { const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 21 : 48, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); } poly(pts); }
+      else if (clip.shape === 'heart') { c.beginPath(); c.moveTo(50, 88); c.bezierCurveTo(20, 64, 6, 46, 6, 29); c.bezierCurveTo(6, 14, 17, 5, 30, 5); c.bezierCurveTo(40, 5, 47, 11, 50, 18); c.bezierCurveTo(53, 11, 60, 5, 70, 5); c.bezierCurveTo(83, 5, 94, 14, 94, 29); c.bezierCurveTo(94, 46, 80, 64, 50, 88); c.fill(); }
+      else if (clip.shape === 'arrow') poly([[4,38],[58,38],[58,14],[96,50],[58,86],[58,62],[4,62]]);
+      else if (clip.shape === 'bolt') poly([[56,2],[16,56],[42,56],[34,98],[82,40],[54,40]]);
+      else if (clip.shape === 'burst') { const pts = []; for (let i = 0; i < 24; i++) { const r = i % 2 ? 34 : 49, a = i * Math.PI / 12; pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); } poly(pts); }
+      else if (clip.shape === 'check') { c.beginPath(); c.arc(50, 50, 46, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#0a0712'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(28, 52); c.lineTo(44, 68); c.lineTo(74, 34); c.stroke(); }
+      else if (clip.shape === 'badge') { c.beginPath(); c.arc(50, 50, 46, 0, Math.PI * 2); c.fill(); c.fillStyle = '#ffffff'; c.font = '800 20px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(clip.stickerText || 'NEW', 50, 52); }
+      else if (clip.shape === 'bubble') { roundRect(c, 8, 10, 84, 56, 10); c.fill(); poly([[30,64],[50,64],[28,92]]); c.fillStyle = '#171127'; c.font = '800 19px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(clip.stickerText || 'Wow!', 50, 39); }
+      c.restore();
+    }
+    window.PikiStudioCaptions = { parseCaptions, captionsToSRT, captionsToVTT, addCaptionCue, speechRecognitionSupported, startCaptionRecognition, stopCaptionRecognition };
+    window.PikiStudioTemplates = { applyAspectPreset, applyLook, insertTitleCard, addShapeSticker };
+
     const TAB_TITLES = {
       media: 'Media Library',
       audio: 'Royalty-Free Audio',
@@ -3276,6 +3549,8 @@
       transitions: 'Clip Transitions',
       animation: 'Animate & Motion Path',
       ai: 'AI Creator Studio',
+      captions: 'Captions & Subtitles',
+      templates: 'Templates & Looks',
     };
 
     function renderLeftDrawer() {
@@ -3501,6 +3776,25 @@
       }
 
       else if (state.activeTab === 'stickers') {
+        const shapeTitle = document.createElement('div');
+        shapeTitle.className = 'text-[10px] font-semibold uppercase tracking-wider text-zinc-500';
+        shapeTitle.textContent = 'Shape & badge stickers (drawn, no image files)';
+        container.appendChild(shapeTitle);
+        const shapeGrid = document.createElement('div');
+        shapeGrid.className = 'grid grid-cols-4 gap-1.5';
+        SHAPE_STICKERS.forEach(sh => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.dataset.shapeSticker = sh.id;
+          b.className = 'rounded-xl bg-surface-800 hover:bg-surface-700 border border-surface-700/70 flex flex-col items-center justify-center gap-0.5 py-1.5 transition';
+          b.innerHTML = `${shapeStickerSvg(sh.id, sh.color, sh.text)}<span class="text-[9px] text-zinc-400">${sh.label}</span>`;
+          b.onclick = () => addShapeSticker(sh.id);
+          shapeGrid.appendChild(b);
+        });
+        container.appendChild(shapeGrid);
+        const emojiTitle = document.createElement('div');
+        emojiTitle.className = 'text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pt-1';
+        emojiTitle.textContent = 'Classic stickers';
+        container.appendChild(emojiTitle);
         const grid = document.createElement('div');
         grid.className = 'grid grid-cols-3 gap-2';
         STICKER_ASSETS.forEach(st => {
@@ -3929,6 +4223,177 @@
         container.appendChild(acts);
       }
 
+      else if (state.activeTab === 'captions') {
+        const supported = speechRecognitionSupported();
+        const st = normalizeCaptionStyle(state.captionStyle);
+        const wrap = document.createElement('div'); wrap.className = 'space-y-3';
+        wrap.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-surface-700/80 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Voice captions (auto-captions)</div>
+            <p id="cap-speech-status" class="text-[11px] leading-relaxed ${supported ? 'text-zinc-400' : 'text-amber-300 font-medium'}">${supported
+              ? 'Uses your browser speech recognition (best in Chrome/Edge). It may use the browser vendor online service and is not guaranteed offline. Captions are timed from the playhead — play your video, then start.'
+              : 'Speech recognition is not supported in this browser, so voice captions are unavailable here. Manual captions below work fully. For voice captions, try Chrome or Edge.'}</p>
+            <div class="flex gap-1.5">
+              <select id="cap-lang" class="bg-surface-900 border border-surface-700 rounded-lg px-1.5 py-1.5 text-[11px] text-zinc-200 outline-none">
+                <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-AU">English (AU)</option>
+                <option value="bn-BD">Bangla</option><option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option>
+              </select>
+              <button id="btn-cap-speech" type="button" class="flex-1 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-[11px]">Start voice captions</button>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-surface-700/80 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Add caption manually</div>
+            <input id="cap-new-text" type="text" placeholder="Caption text" class="w-full bg-surface-900 border border-surface-700 focus:border-yellow-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none" />
+            <div class="grid grid-cols-2 gap-1.5 text-[10px] text-zinc-400">
+              <label>Start (s)<input id="cap-new-start" type="number" min="0" step="0.1" value="${state.playhead.toFixed(1)}" class="mt-0.5 w-full bg-surface-900 border border-surface-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none" /></label>
+              <label>End (s)<input id="cap-new-end" type="number" min="0" step="0.1" value="${(state.playhead + 2).toFixed(1)}" class="mt-0.5 w-full bg-surface-900 border border-surface-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none" /></label>
+            </div>
+            <button id="btn-cap-add" type="button" class="w-full py-1.5 rounded-lg bg-purple-500/30 hover:bg-purple-500/45 text-yellow-200 border border-purple-400/40 font-bold text-[11px]">+ Add caption cue</button>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-surface-700/80 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Caption style (preview + export)</div>
+            <label class="block text-[10px] text-zinc-400">Size <span id="cap-size-lbl" class="text-yellow-300 font-mono">${st.size}px</span>
+              <input id="cap-style-size" type="range" min="20" max="72" step="1" value="${st.size}" class="w-full mt-0.5" /></label>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] text-zinc-400">
+              <label>Text<input id="cap-style-color" type="color" value="${st.color}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+              <label>Background<input id="cap-style-bg" type="color" value="${st.bg}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+              <label>Position<select id="cap-style-position" class="mt-0.5 w-full h-7 bg-surface-900 border border-surface-700 rounded text-[11px] px-1 text-zinc-200">
+                <option value="bottom" ${st.position === 'bottom' ? 'selected' : ''}>Bottom</option>
+                <option value="center" ${st.position === 'center' ? 'selected' : ''}>Center</option>
+                <option value="top" ${st.position === 'top' ? 'selected' : ''}>Top</option></select></label>
+            </div>
+            <label class="block text-[10px] text-zinc-400">Background opacity <span id="cap-bgop-lbl" class="text-yellow-300 font-mono">${Math.round(st.bgOpacity * 100)}%</span>
+              <input id="cap-style-bg-opacity" type="range" min="0" max="100" step="1" value="${Math.round(st.bgOpacity * 100)}" class="w-full mt-0.5" /></label>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-surface-700/80 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Import / export subtitles</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-cap-export-srt" type="button" class="py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-zinc-100 font-semibold text-[10px]">Export .srt</button>
+              <button id="btn-cap-export-vtt" type="button" class="py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-zinc-100 font-semibold text-[10px]">Export .vtt</button>
+            </div>
+            <label class="block text-[10px] text-zinc-400">Import mode
+              <select id="cap-import-mode" class="mt-0.5 w-full bg-surface-900 border border-surface-700 rounded-lg px-2 py-1.5 text-[11px] text-zinc-200 outline-none">
+                <option value="replace">Replace current captions</option><option value="append">Append to current captions</option>
+              </select></label>
+            <input id="cap-import-file" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" class="w-full text-[10px] text-zinc-400" />
+          </div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Caption track — ${state.captions.length} cue(s)</div>
+          <div id="cap-list" class="space-y-1.5"></div>`;
+        container.appendChild(wrap);
+        const statusEl = wrap.querySelector('#cap-speech-status');
+        wrap.querySelector('#btn-cap-speech').onclick = (e) => {
+          if (captionRecognition) { stopCaptionRecognition(); e.target.textContent = 'Start voice captions'; statusEl.textContent = 'Voice captions stopped.'; return; }
+          if (startCaptionRecognition(msg => statusEl.textContent = msg)) e.target.textContent = 'Stop voice captions';
+        };
+        wrap.querySelector('#btn-cap-add').onclick = () => {
+          const cue = addCaptionCue(wrap.querySelector('#cap-new-text').value, Number(wrap.querySelector('#cap-new-start').value), Number(wrap.querySelector('#cap-new-end').value));
+          if (!cue) return showToast('Type caption text first', 'error');
+          showToast('Caption cue added', 'success');
+        };
+        const styleChanged = () => { snapshotState(); };
+        wrap.querySelector('#cap-style-size').addEventListener('input', e => { state.captionStyle.size = Number(e.target.value); wrap.querySelector('#cap-size-lbl').textContent = `${e.target.value}px`; renderFrame(state.playhead); });
+        wrap.querySelector('#cap-style-size').addEventListener('change', styleChanged);
+        wrap.querySelector('#cap-style-color').addEventListener('input', e => { state.captionStyle.color = e.target.value; renderFrame(state.playhead); });
+        wrap.querySelector('#cap-style-color').addEventListener('change', styleChanged);
+        wrap.querySelector('#cap-style-bg').addEventListener('input', e => { state.captionStyle.bg = e.target.value; renderFrame(state.playhead); });
+        wrap.querySelector('#cap-style-bg').addEventListener('change', styleChanged);
+        wrap.querySelector('#cap-style-bg-opacity').addEventListener('input', e => { state.captionStyle.bgOpacity = Number(e.target.value) / 100; wrap.querySelector('#cap-bgop-lbl').textContent = `${e.target.value}%`; renderFrame(state.playhead); });
+        wrap.querySelector('#cap-style-bg-opacity').addEventListener('change', styleChanged);
+        wrap.querySelector('#cap-style-position').addEventListener('change', e => { state.captionStyle.position = e.target.value; snapshotState(); renderFrame(state.playhead); });
+        wrap.querySelector('#btn-cap-export-srt').onclick = () => downloadCaptions('srt');
+        wrap.querySelector('#btn-cap-export-vtt').onclick = () => downloadCaptions('vtt');
+        wrap.querySelector('#cap-import-file').addEventListener('change', async (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          const cues = parseCaptions(await f.text());
+          if (!cues.length) return showToast('No caption cues found in that file', 'error');
+          state.captions = wrap.querySelector('#cap-import-mode').value === 'append' ? normalizeCaptions([...state.captions, ...cues]) : cues;
+          snapshotState(); renderTimeline(); renderFrame(state.playhead); renderLeftDrawer();
+          showToast(`Imported ${cues.length} caption cue(s)`, 'success');
+        });
+        const list = wrap.querySelector('#cap-list');
+        if (!state.captions.length) list.innerHTML = '<p class="text-[11px] text-zinc-500">No captions yet. Add one manually, use voice captions, or import an .srt/.vtt file.</p>';
+        state.captions.forEach(cue => {
+          const row = document.createElement('div');
+          row.className = 'p-2 rounded-lg bg-surface-800 border border-surface-700/70 space-y-1.5'; row.dataset.cueId = cue.id;
+          row.innerHTML = `
+            <input class="cap-cue-text w-full bg-surface-900 border border-surface-700 focus:border-yellow-400 rounded-lg px-2 py-1 text-[11px] text-white outline-none" value="${escapeHtml(cue.text)}" />
+            <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+              <input class="cap-cue-start w-16 bg-surface-900 border border-surface-700 rounded px-1.5 py-1 text-[11px] text-white outline-none" type="number" min="0" step="0.1" value="${cue.start}" title="Start (seconds)" />
+              <span>to</span>
+              <input class="cap-cue-end w-16 bg-surface-900 border border-surface-700 rounded px-1.5 py-1 text-[11px] text-white outline-none" type="number" min="0" step="0.1" value="${cue.end}" title="End (seconds)" />
+              <button class="cap-cue-jump px-2 py-1 rounded bg-surface-700 hover:bg-surface-600 text-zinc-100 font-semibold">Go</button>
+              <button class="cap-cue-delete px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/35 text-red-200 font-semibold ml-auto">Delete</button>
+            </div>`;
+          const commit = () => {
+            cue.text = row.querySelector('.cap-cue-text').value.trim() || cue.text;
+            cue.start = Math.max(0, Number(row.querySelector('.cap-cue-start').value) || 0);
+            cue.end = Math.max(cue.start + 0.1, Number(row.querySelector('.cap-cue-end').value) || cue.start + 2);
+            sortCaptions(); snapshotState(); renderTimeline(); renderFrame(state.playhead);
+          };
+          row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', commit));
+          row.querySelector('.cap-cue-jump').onclick = () => { state.playhead = cue.start; updateTimecodes(); renderFrame(state.playhead); };
+          row.querySelector('.cap-cue-delete').onclick = () => deleteCaptionCue(cue.id);
+          list.appendChild(row);
+        });
+      }
+
+      else if (state.activeTab === 'templates') {
+        const wrap = document.createElement('div'); wrap.className = 'space-y-3';
+        wrap.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Aspect presets</div>
+            <div class="grid grid-cols-3 gap-1.5">${Object.keys(ASPECT_RATIOS).map(ar =>
+              `<button type="button" data-tpl-aspect="${ar}" class="py-2 rounded-lg border text-[11px] font-bold transition ${state.aspectRatio === ar ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/50' : 'bg-surface-800 hover:bg-surface-700 text-zinc-200 border-surface-700'}">${ar}</button>`).join('')}</div>
+            <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-800 border border-surface-700/70 text-[11px] text-zinc-200">
+              <span>Safe-zone guides (preview only, never exported)</span>
+              <input id="tpl-safe-zones" type="checkbox" ${state.showSafeZones ? 'checked' : ''} class="accent-yellow-400 w-4 h-4 cursor-pointer" /></label>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-surface-700/80 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Intro / outro / title cards</div>
+            <input id="tpl-title-text" type="text" value="Your Title" class="w-full bg-surface-900 border border-surface-700 focus:border-yellow-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none" placeholder="Title text" />
+            <input id="tpl-title-subtitle" type="text" value="" class="w-full bg-surface-900 border border-surface-700 focus:border-yellow-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none" placeholder="Subtitle (optional)" />
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] text-zinc-400">
+              <label>Seconds<input id="tpl-title-duration" type="number" min="0.5" max="15" step="0.5" value="3" class="mt-0.5 w-full bg-surface-900 border border-surface-700 rounded px-1.5 py-1 text-[11px] text-white outline-none" /></label>
+              <label>Card<input id="tpl-title-bg" type="color" value="#171127" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+              <label>Text<input id="tpl-title-color" type="color" value="#ffffff" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+              <label>Accent<input id="tpl-title-accent" type="color" value="#facc15" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btn-tpl-intro" type="button" class="py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-[10px]">+ Intro</button>
+              <button id="btn-tpl-title" type="button" class="py-1.5 rounded-lg bg-purple-500/30 hover:bg-purple-500/45 text-yellow-200 border border-purple-400/40 font-bold text-[10px]">+ Title at playhead</button>
+              <button id="btn-tpl-outro" type="button" class="py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-zinc-100 font-bold text-[10px]">+ Outro</button>
+            </div>
+            <p class="text-[10px] text-zinc-500">Intro shifts existing clips and captions later. Select the card afterwards to edit its text, colours and duration in the Inspector.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">One-tap looks</div>
+              <select id="tpl-look-target" class="bg-surface-900 border border-surface-700 rounded-lg px-1.5 py-1 text-[10px] text-zinc-200 outline-none">
+                <option value="selected">Selected clip</option><option value="all">All video clips</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">${FILTER_PRESETS.map(fp =>
+              `<button type="button" data-tpl-look="${fp.id}" class="p-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700/70 text-[11px] font-medium text-zinc-200 transition">${fp.name}</button>`).join('')}</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Shape &amp; badge stickers</div>
+            <div class="grid grid-cols-4 gap-1.5">${SHAPE_STICKERS.map(s =>
+              `<button type="button" data-shape-sticker="${s.id}" class="rounded-xl bg-surface-800 hover:bg-surface-700 border border-surface-700/70 flex flex-col items-center justify-center gap-0.5 py-1.5 transition">${shapeStickerSvg(s.id, s.color, s.text)}<span class="text-[9px] text-zinc-400">${s.label}</span></button>`).join('')}</div>
+            <p class="text-[10px] text-zinc-500">Added at the playhead on the Overlay track. Edit position, scale, colour and badge text in the Inspector.</p>
+          </div>`;
+        container.appendChild(wrap);
+        wrap.querySelectorAll('[data-tpl-aspect]').forEach(b => b.onclick = () => { applyAspectPreset(b.dataset.tplAspect); renderLeftDrawer(); });
+        wrap.querySelector('#tpl-safe-zones').addEventListener('change', e => { state.showSafeZones = e.target.checked; updateSafeZones(); snapshotState(); });
+        const cardOpts = () => ({ title: wrap.querySelector('#tpl-title-text').value, subtitle: wrap.querySelector('#tpl-title-subtitle').value,
+          duration: Number(wrap.querySelector('#tpl-title-duration').value), bg: wrap.querySelector('#tpl-title-bg').value,
+          textColor: wrap.querySelector('#tpl-title-color').value, accent: wrap.querySelector('#tpl-title-accent').value });
+        wrap.querySelector('#btn-tpl-intro').onclick = () => insertTitleCard('intro', cardOpts());
+        wrap.querySelector('#btn-tpl-title').onclick = () => insertTitleCard('title', cardOpts());
+        wrap.querySelector('#btn-tpl-outro').onclick = () => insertTitleCard('outro', cardOpts());
+        wrap.querySelectorAll('[data-tpl-look]').forEach(b => b.onclick = () => applyLook(b.dataset.tplLook, wrap.querySelector('#tpl-look-target').value));
+        wrap.querySelectorAll('[data-shape-sticker]').forEach(b => b.onclick = () => addShapeSticker(b.dataset.shapeSticker));
+      }
+
       lucide.createIcons();
     }
 
@@ -4201,6 +4666,50 @@
       nameRow.innerHTML = `<span class="font-semibold text-white truncate">${escapeHtml(clip.name)}</span>
         <span class="font-mono text-[10px] text-yellow-300 shrink-0">${clip.duration.toFixed(1)}s</span>`;
       box.appendChild(nameRow);
+
+      // TITLE CARD CONTROLS
+      if (clip.kind === 'title-card') {
+        const tc = document.createElement('div'); tc.className = 'space-y-2';
+        tc.innerHTML = `
+          <label class="block text-[11px] text-zinc-400">Title text
+            <input id="tc-title" type="text" value="${escapeHtml(clip.titleText || '')}" class="mt-0.5 w-full bg-surface-800 border border-surface-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-yellow-400" /></label>
+          <label class="block text-[11px] text-zinc-400">Subtitle
+            <input id="tc-subtitle" type="text" value="${escapeHtml(clip.subtitle || '')}" class="mt-0.5 w-full bg-surface-800 border border-surface-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-yellow-400" /></label>
+          <div class="grid grid-cols-3 gap-1.5 text-[10px] text-zinc-400">
+            <label>Card<input id="tc-bg" type="color" value="${clip.cardBg || '#171127'}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+            <label>Text<input id="tc-color" type="color" value="${clip.textColor || '#ffffff'}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+            <label>Accent<input id="tc-accent" type="color" value="${clip.accentColor || '#facc15'}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+          </div>`;
+        tc.querySelector('#tc-title').addEventListener('input', e => { clip.titleText = e.target.value; renderFrame(state.playhead); });
+        tc.querySelector('#tc-title').addEventListener('change', () => snapshotState());
+        tc.querySelector('#tc-subtitle').addEventListener('input', e => { clip.subtitle = e.target.value; renderFrame(state.playhead); });
+        tc.querySelector('#tc-subtitle').addEventListener('change', () => snapshotState());
+        tc.querySelector('#tc-bg').addEventListener('input', e => { clip.cardBg = e.target.value; clip.color = e.target.value; renderFrame(state.playhead); });
+        tc.querySelector('#tc-bg').addEventListener('change', () => { snapshotState(); renderTimeline(); });
+        tc.querySelector('#tc-color').addEventListener('input', e => { clip.textColor = e.target.value; renderFrame(state.playhead); });
+        tc.querySelector('#tc-color').addEventListener('change', () => snapshotState());
+        tc.querySelector('#tc-accent').addEventListener('input', e => { clip.accentColor = e.target.value; renderFrame(state.playhead); });
+        tc.querySelector('#tc-accent').addEventListener('change', () => snapshotState());
+        box.appendChild(tc);
+        box.appendChild(sliderRow('Card duration', clip.duration, 0.5, 15, 0.5, 's', v => { clip.duration = v; renderTimeline(); }));
+        box.appendChild(sliderRow('Opacity', Math.round((clip.opacity ?? 1) * 100), 10, 100, 1, '%', v => clip.opacity = v / 100));
+        lucide.createIcons(); return;
+      }
+
+      // SHAPE STICKER CONTROLS (position/scale follow in Transform below)
+      if (clip.kind === 'sticker-shape') {
+        const sc = document.createElement('div'); sc.className = 'space-y-2';
+        sc.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] text-zinc-400">
+            <label>Sticker colour<input id="stk-color" type="color" value="${clip.stickerColor || '#facc15'}" class="mt-0.5 w-full h-7 rounded bg-transparent border border-surface-600 cursor-pointer" /></label>
+            <label>Badge / bubble text<input id="stk-text" type="text" value="${escapeHtml(clip.stickerText || '')}" class="mt-0.5 w-full bg-surface-800 border border-surface-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-yellow-400" /></label>
+          </div>`;
+        sc.querySelector('#stk-color').addEventListener('input', e => { clip.stickerColor = e.target.value; clip.color = e.target.value; renderFrame(state.playhead); });
+        sc.querySelector('#stk-color').addEventListener('change', () => { snapshotState(); renderTimeline(); });
+        sc.querySelector('#stk-text').addEventListener('input', e => { clip.stickerText = e.target.value; renderFrame(state.playhead); });
+        sc.querySelector('#stk-text').addEventListener('change', () => snapshotState());
+        box.appendChild(sc);
+      }
 
       // TEXT CONTROLS
       if (clip.kind === 'text') {
@@ -4628,6 +5137,9 @@
         aspectRatio: state.aspectRatio,
         bgColor: state.bgColor,
         clips: state.clips,
+        captions: normalizeCaptions(state.captions),
+        captionStyle: normalizeCaptionStyle(state.captionStyle),
+        showSafeZones: !!state.showSafeZones,
       };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       triggerDownload(URL.createObjectURL(blob), `${safeFilename()}.pikistudio.json`);
@@ -4775,6 +5287,9 @@
           state.aspectRatio = parsed.aspectRatio || '16:9';
           state.bgColor = parsed.bgColor || '#0a0712';
           state.clips = Array.isArray(parsed.clips) ? parsed.clips : [];
+          state.captions = normalizeCaptions(parsed.captions);
+          state.captionStyle = normalizeCaptionStyle(parsed.captionStyle);
+          state.showSafeZones = !!parsed.showSafeZones; updateSafeZones();
           document.getElementById('project-name-input').value = state.projectName;
           document.getElementById('aspect-ratio-select').value = state.aspectRatio;
           state.projectId = genId('proj'); state.hasEditedCurrent = true;

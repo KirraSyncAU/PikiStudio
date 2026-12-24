@@ -1,6 +1,6 @@
 # PikiStudio parity & roadmap checklist
 
-Status key: ✅ included (v0.2.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
+Status key: ✅ included (v0.3.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
 
 ## First run & install
 - ✅ Runs in browser on phone and computer, no account, no install required
@@ -27,8 +27,16 @@ Status key: ✅ included (v0.2.0 unless noted) · 🔜 deferred (planned) · ⛔
 - ✅ Built-in royalty-free music loops and sound effects
 - 🔜 Undo/redo history verified end-to-end on every operation
 - 🔜 Imported-media audio routed into the export mix
-- 🔜 Auto-captions / speech-to-text
-- 🔜 Templates and sticker/overlay packs
+- ✅ Auto-captions / speech-to-text (v0.3.0: caption track with
+  add/edit/delete cues, style size/colour/position/background, timeline
+  lane, burned into preview + export, SRT + WebVTT import/export, manual
+  captions everywhere; voice captions via browser SpeechRecognition where
+  supported — Chrome/Edge best, may use the vendor's online service, not
+  guaranteed offline, iOS Safari limited, honest unsupported message)
+- ✅ Templates and sticker/overlay packs (v0.3.0: aspect presets incl.
+  9:16/1:1/16:9 with preview-only safe-zone guides, editable
+  intro/outro/title cards, one-tap looks for selected/all video clips,
+  built-in drawn shape/badge stickers with editable position/scale/colour)
 - 🔜 Speed ramping and freeze frames
 
 ## Export & sharing
@@ -42,6 +50,28 @@ Status key: ✅ included (v0.2.0 unless noted) · 🔜 deferred (planned) · ⛔
 ## Accounts, cloud, monetisation
 - ⛔ Accounts / cloud storage — local-first by design
 - ⛔ Subscriptions, watermarks, ads — free and open source
+
+## Verification notes (v0.3.0)
+- Fresh-profile headless Chromium, served locally (CDN requests stubbed
+  empty in the harness, as this sandbox cannot reach the CDNs): created a
+  project, added a scene, added/edited/deleted caption cues (text, timing,
+  size/colour style), confirmed captions + style in IndexedDB, reloaded
+  and reopened with captions restored, exported SRT, deleted a cue,
+  re-imported the SRT (cue count/text/timing preserved), exported WebVTT
+  and parsed it back, applied 9:16 + safe-zone guides, inserted a title
+  card, applied a look to all video clips, added a shape sticker, and
+  exported 480p MP4 — ffprobe: H.264, 270x480, ~8s; an extracted frame
+  shows the title card, star sticker and the edited caption burned in.
+  Intro (shifts scene to 2s) / outro (at 8s) and 1:1 / 16:9 presets also
+  checked. Zero app console/page errors (this also caught and fixed the
+  service worker returning index.html for cross-origin CDN scripts).
+- Speech recognition itself cannot be fully tested headless (no
+  microphone/vendor service): start/stop/result handling is stub-tested
+  (a fake recogniser's final result became a timed cue) and the
+  unsupported-browser message path is checked with manual captions still
+  working; real voice captioning needs Chrome/Edge on a real device.
+- Not yet verified: real phone (Android/iOS Safari) captions/templates/
+  export, real microphone voice captions.
 
 ## Verification notes (v0.2.0)
 - Fresh-profile headless Chromium test: created project, imported an MP4

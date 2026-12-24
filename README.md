@@ -28,7 +28,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.2.0
+## Features in v0.3.0
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -42,7 +42,20 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - Import video, image and audio files — local and private
 - Colour grading, filters, video effects, transitions and Ken Burns
   keyframe zoom
-- Text overlays and captions
+- Text overlays, plus a real **caption track** (v0.3.0): add/edit/delete
+  timed cues, style size/colour/position/background, captions show on the
+  preview, on their own timeline lane and are burned into exports;
+  **SRT and WebVTT import/export**; **voice auto-captions** using the
+  browser's speech recognition where supported (best in Chrome/Edge — it
+  may use the browser vendor's online service, is not guaranteed offline,
+  and iOS Safari support is limited; where unsupported the app says so and
+  manual captions still work fully)
+- **Templates** (v0.3.0): aspect presets (9:16 / 1:1 / 16:9 and more) with
+  toggleable preview-only safe-zone guides, editable intro/outro/title
+  cards (text, duration, colours), one-tap looks for the selected clip or
+  all video clips, and a built-in shape/badge sticker pack (star, heart,
+  arrow, bolt, check, burst, badge, speech bubble — drawn shapes, editable
+  position/scale/colour, rendered in preview and export)
 - Export **MP4 (H.264)** or WebM video (up to 8K UHD settings) or a
   full-resolution PNG snapshot, with progress and cancel. MP4 uses the
   browser's native encoder (current Chrome, Edge and Safari); on a browser
@@ -57,7 +70,9 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 See [docs/ROADMAP.md](docs/ROADMAP.md). In short: fully offline use without
 CDN dependencies (Tailwind, Lucide icons and Google Fonts currently load
 from CDNs, so first load needs internet; the app still runs if the icon CDN
-is unreachable), auto-captions, and templates.
+is unreachable). Voice auto-captions depend on browser speech recognition
+(Chrome/Edge best; may use the vendor's online service, not guaranteed
+offline; iOS Safari limited) — manual captions and SRT/WebVTT always work.
 
 ## Licence
 
