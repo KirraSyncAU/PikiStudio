@@ -29,6 +29,33 @@ makes it work fully offline.
 > within a minute or two. (`.nojekyll` is included so files are served
 > exactly as committed.)
 
+## Documentation & screenshots
+
+**📖 [User Guide with screenshots](docs/USER-GUIDE.md)** — getting
+started on phone and computer, PWA install, projects, timeline
+editing, captions/auto-captions, templates/stickers, MP4/WebM export,
+offline use, KirraNAS import/save/export, privacy, honest limits,
+troubleshooting and shortcuts. See also the
+[documentation index](docs/README.md) and [roadmap](docs/ROADMAP.md).
+The guide is also linked from inside the app (tap the PikiStudio logo
+→ About → User Guide).
+
+![PikiStudio editor with the demo project: media library, preview, inspector and multi-track timeline](docs/screenshots/editor-desktop.svg)
+
+*Editor (desktop, built-in demo project).*
+
+![PikiStudio home page at phone width](docs/screenshots/home-phone.svg)
+
+*Home page at phone width.*
+
+![Export dialog: destination presets, resolution, format and bitrate](docs/screenshots/export-desktop.svg)
+
+*Export dialog — MP4/WebM/PNG, up to 8K, no watermark.*
+
+More screenshots (captions, templates, KirraNAS picker, phone editor)
+are in the [User Guide](docs/USER-GUIDE.md). Screenshots show the real
+app with the demo project and sample file names only.
+
 ## Quick start (no install)
 
 Open `index.html` in a browser, or serve this folder:
@@ -46,7 +73,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.5.0
+## Features in v0.5.1
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -113,7 +140,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
   - **Noise reduction** toggle per audio/video clip: 120 Hz high-pass
     plus a dynamics gate-style compressor, in preview and export
 
-## On KirraNAS (v0.5.0)
+## On KirraNAS (v0.5.1)
 
 PikiStudio is a built-in KirraNAS app — no Docker, no extra install, no
 separate account. On your NAS open **Installed Apps → PikiStudio**
