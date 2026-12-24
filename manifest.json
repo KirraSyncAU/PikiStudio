@@ -1,0 +1,17 @@
+{
+  "name": "PikiStudio — Free Open-Source Video Editor",
+  "short_name": "PikiStudio",
+  "description": "Free, open-source browser & desktop video editor with up to 8K export, zero watermarks, chroma key, and royalty-free audio.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0712",
+  "theme_color": "#facc15",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
