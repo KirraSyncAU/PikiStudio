@@ -1,12 +1,19 @@
 # PikiStudio parity & roadmap checklist
 
-Status key: ✅ included (v0.3.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
+Status key: ✅ included (v0.4.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
 
 ## First run & install
 - ✅ Runs in browser on phone and computer, no account, no install required
 - ✅ Installable PWA (manifest + service worker + icon)
-- 🔜 Fully offline first load — vendor Tailwind, Lucide and fonts locally
-  instead of CDN links
+- ✅ Fully offline first load (v0.4.0: Tailwind 3.4.17, Lucide 0.460.0 and
+  the Inter variable font vendored in `vendor/` with licences in
+  `LICENSES/`; zero external requests on load; service worker precaches
+  the app shell + vendored assets, old caches cleaned up on activate)
+- ✅ Live web app readiness (v0.4.0: relative paths everywhere, relative
+  manifest `start_url`/`scope`, `.nojekyll`; expected GitHub Pages URL
+  https://kirrasyncau.github.io/PikiStudio/ — enabling Pages is a
+  one-time repo Settings → Pages step, see README, because the push
+  connector cannot change Pages settings)
 
 ## Projects
 - ✅ New Project from home page
@@ -25,8 +32,15 @@ Status key: ✅ included (v0.3.0 unless noted) · 🔜 deferred (planned) · ⛔
 - ✅ Chroma key (green-screen removal) + built-in animated overlays
 - ✅ Text overlays / captions, Ken Burns keyframe zoom
 - ✅ Built-in royalty-free music loops and sound effects
-- 🔜 Undo/redo history verified end-to-end on every operation
-- 🔜 Imported-media audio routed into the export mix
+- ✅ Undo/redo history verified end-to-end (v0.4.0: add/delete/move/trim/
+  split/text/caption/template/speed/freeze/reverse/beat markers, plus
+  keyboard shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z / Ctrl+Y, Space, S, F,
+  R, Delete, arrows/Home/End, documented in the in-app help)
+- ✅ Imported-media audio routed into the export mix (v0.4.0: uploaded
+  audio, voiceovers and uploaded-video audio via Web Audio into preview
+  + export, honouring timing/volume/mute/speed/noise reduction;
+  cross-origin URL imports without CORS play in preview only — stated
+  in the README)
 - ✅ Auto-captions / speech-to-text (v0.3.0: caption track with
   add/edit/delete cues, style size/colour/position/background, timeline
   lane, burned into preview + export, SRT + WebVTT import/export, manual
@@ -37,7 +51,20 @@ Status key: ✅ included (v0.3.0 unless noted) · 🔜 deferred (planned) · ⛔
   9:16/1:1/16:9 with preview-only safe-zone guides, editable
   intro/outro/title cards, one-tap looks for selected/all video clips,
   built-in drawn shape/badge stickers with editable position/scale/colour)
-- 🔜 Speed ramping and freeze frames
+- ✅ Speed control + ramp, freeze frames, reverse (v0.4.0: per-clip
+  start-to-end speed for video and imported audio, timeline length fixed,
+  pitch shifts like tape; freeze inserts a 3s still at the playhead;
+  reverse is frame-seeked, smoothest on short clips)
+- ✅ Voiceover recording (v0.4.0: getUserMedia + MediaRecorder to audio
+  clip at the playhead, saved in IndexedDB, mixed into exports, honest
+  permission/unsupported messages)
+- ✅ Beat detection + noise reduction (v0.4.0: simple local energy-onset
+  beat markers on the ruler; per-clip noise reduction = 120 Hz high-pass
+  + dynamics gate-style compressor in preview and export)
+- 🔜 Background removal beyond chroma key — deferred honestly: quality
+  in-browser matting needs a large ML model download, which conflicts
+  with the zero-external-requests offline design; chroma key stays the
+  built-in tool until a small local model is practical
 
 ## Export & sharing
 - ✅ WebM export (up to 8K UHD settings), PNG snapshot
@@ -50,6 +77,29 @@ Status key: ✅ included (v0.3.0 unless noted) · 🔜 deferred (planned) · ⛔
 ## Accounts, cloud, monetisation
 - ⛔ Accounts / cloud storage — local-first by design
 - ⛔ Subscriptions, watermarks, ads — free and open source
+
+## Verification notes (v0.4.0)
+- Fresh-profile headless Chromium with external requests blocked by
+  request interception (any non-localhost request aborted and counted):
+  app renders styled with vendored Tailwind, Lucide icons render as SVG,
+  Inter font loads from the local bundle, zero external requests
+  attempted. Service worker precache verified, then offline reload
+  (network set offline) renders the editor from cache.
+- Undo/redo sequence exercised across add/delete/move/trim/split/text/
+  caption/template/speed/freeze/reverse/beat-marker operations, plus
+  keyboard shortcuts (undo/redo incl. Shift redo, Space, S, Delete,
+  arrow nudge). Speed ramp, freeze and reverse applied and confirmed
+  persisted in IndexedDB after reload.
+- Voiceover recorded with Chromium's fake media device and landed as an
+  audio clip on the timeline; unsupported/denied paths show honest
+  messages.
+- Export with an imported audio tone: MP4 (H.264) with an audio stream
+  that ffprobe/volumedetect shows as non-silent, proving imported audio
+  is in the export mix. Captions/templates regression from v0.3.0
+  re-checked. Zero app console/page errors.
+- Not yet verified: real phone (Android/iOS Safari) offline/PWA install,
+  real microphone voiceover quality, GitHub Pages live URL (needs the
+  one-time Settings → Pages enable step in the README).
 
 ## Verification notes (v0.3.0)
 - Fresh-profile headless Chromium, served locally (CDN requests stubbed

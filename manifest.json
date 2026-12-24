@@ -1,23 +1,25 @@
 {
-  "name": "PikiStudio \u2014 Free Open-Source Video Editor",
-  "short_name": "PikiStudio",
-  "description": "Free, open-source browser & desktop video editor with up to 8K export, zero watermarks, chroma key, and royalty-free audio.",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0a0712",
-  "theme_color": "#facc15",
-  "icons": [
-    {
-      "src": "assets/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+    "background_color": "#0a0712",
+    "description": "Free, open-source browser & desktop video editor with up to 8K export, zero watermarks, chroma key, captions, voiceover, and royalty-free audio. Works offline.",
+    "display": "standalone",
+    "icons": [
+        {
+            "purpose": "any maskable",
+            "sizes": "any",
+            "src": "assets/logo.svg",
+            "type": "image/svg+xml"
+        },
+        {
+            "purpose": "any",
+            "sizes": "any",
+            "src": "icon.svg",
+            "type": "image/svg+xml"
+        }
+    ],
+    "id": "./index.html",
+    "name": "PikiStudio \u2014 Free Open-Source Video Editor",
+    "scope": "./",
+    "short_name": "PikiStudio",
+    "start_url": "./index.html",
+    "theme_color": "#facc15"
 }

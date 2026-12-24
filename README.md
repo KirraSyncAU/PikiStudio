@@ -11,6 +11,24 @@ developed as a KirraSyncAU project.
 
 **Concept and creation: Arib Mahmud.**
 
+## Use it live (web app)
+
+**Live link: https://kirrasyncau.github.io/PikiStudio/**
+
+All asset paths are relative, so the same folder works at that URL, on any
+static host, from a local server, or from disk. The app shell (editor,
+styles, icons, font) is vendored in this repo — first load makes **zero
+external requests**, and after the first load the service worker precache
+makes it work fully offline.
+
+> Maintainer note — enabling the live link (one time): the GitHub
+> connector used for pushes cannot change Pages settings, so in the
+> repository on GitHub go to **Settings → Pages → Build and deployment →
+> Source: Deploy from a branch → Branch: `main`, folder: `/ (root)` →
+> Save**. GitHub then publishes https://kirrasyncau.github.io/PikiStudio/
+> within a minute or two. (`.nojekyll` is included so files are served
+> exactly as committed.)
+
 ## Quick start (no install)
 
 Open `index.html` in a browser, or serve this folder:
@@ -28,7 +46,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.3.0
+## Features in v0.4.0
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -64,15 +82,54 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
   inside MP4 depends on the browser (AAC where supported, otherwise Opus)
 - Share/export presets that open the platform upload page or the device
   share sheet; no login tokens are stored
+- **Fully offline (v0.4.0)**: Tailwind, Lucide icons and the Inter font are
+  vendored locally (`vendor/`, licences in `LICENSES/`), so first load
+  needs no CDN and makes zero external requests; the service worker
+  precaches the whole app shell for offline use afterwards
+- **Editing depth (v0.4.0)**:
+  - Undo/redo across add/delete/move/trim/split/text/captions/templates/
+    speed/freeze/reverse/beat markers, with keyboard shortcuts
+    (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z or Ctrl+Y redo, Space play/pause,
+    S split, F freeze, R voiceover, Delete, arrow keys nudge playhead,
+    Shift+arrows 1s, Home/End — full list in the in-app help)
+  - Per-clip **speed control with ramp** (start speed to end speed) for
+    video and imported audio; timeline length stays fixed, so speed
+    changes how much source plays inside the slot (pitch shifts like tape)
+  - **Freeze frame** (3s still of the current frame at the playhead) and
+    **reverse clip** (frame-seeked playback backwards; smoothest on
+    short clips)
+  - **Voiceover recording** (microphone to audio clip at the playhead,
+    saved on-device, mixed into exports; honest messages where the
+    browser or permission does not allow it)
+  - **Imported-media audio in the export mix**: uploaded audio tracks,
+    voiceovers and the audio inside uploaded video clips are routed
+    through Web Audio into both preview and the exported file, honouring
+    clip timing, volume, mute, speed and noise reduction. (Media imported
+    from a cross-origin URL without CORS still plays in preview but
+    cannot be captured into the export — download and import the file
+    instead.)
+  - **Beat detection**: simple local energy-onset analysis puts beat
+    markers on the timeline ruler (best on music with a clear beat)
+  - **Noise reduction** toggle per audio/video clip: 120 Hz high-pass
+    plus a dynamics gate-style compressor, in preview and export
 
 ## Known gaps / roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). In short: fully offline use without
-CDN dependencies (Tailwind, Lucide icons and Google Fonts currently load
-from CDNs, so first load needs internet; the app still runs if the icon CDN
-is unreachable). Voice auto-captions depend on browser speech recognition
-(Chrome/Edge best; may use the vendor's online service, not guaranteed
-offline; iOS Safari limited) — manual captions and SRT/WebVTT always work.
+See [docs/ROADMAP.md](docs/ROADMAP.md). In short: background removal beyond
+chroma key is deferred — doing it well in-browser needs a large ML model
+download, which would break the zero-external-requests offline promise;
+chroma key remains the built-in tool. Voice auto-captions depend on browser
+speech recognition (Chrome/Edge best; may use the vendor's online service,
+not guaranteed offline; iOS Safari limited) — manual captions and
+SRT/WebVTT always work. Reverse is frame-seeked (smoothest on short
+clips), speed changes pitch, and beat detection is a simple onset guide,
+not a metronome.
+
+## Third-party licences
+
+Vendored dependencies keep their own licences: Tailwind CSS (MIT), Lucide
+icons (ISC), Inter font (SIL OFL 1.1). See `vendor/README.md` and
+`LICENSES/`.
 
 ## Licence
 

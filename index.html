@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PikiStudio — Free Open-Source Video Editor (Up to 8K)</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Vendored locally (see vendor/README.md + LICENSES/) so first load
+       needs no CDN and makes zero external requests; works fully offline. -->
+  <script src="vendor/tailwind-3.4.17.js"></script>
+  <script src="vendor/lucide-0.460.0.min.js"></script>
+  <link href="vendor/fonts.css" rel="stylesheet" />
   <script>
     if (window.tailwind) tailwind.config = {
       darkMode: 'class',
@@ -277,7 +277,7 @@
       <button id="btn-undo" class="p-1.5 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white disabled:opacity-30 transition" title="Undo (Ctrl+Z)">
         <i data-lucide="undo-2" class="w-4 h-4"></i>
       </button>
-      <button id="btn-redo" class="p-1.5 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white disabled:opacity-30 transition" title="Redo (Ctrl+Y)">
+      <button id="btn-redo" class="p-1.5 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white disabled:opacity-30 transition" title="Redo (Ctrl+Shift+Z / Ctrl+Y)">
         <i data-lucide="redo-2" class="w-4 h-4"></i>
       </button>
       <div class="h-4 w-px bg-surface-700 mx-0.5 hidden sm:block"></div>
@@ -486,8 +486,11 @@
         <button id="btn-quick-text" class="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-700 text-zinc-200 text-[11px] font-medium transition" title="Add Text at Playhead">
           <i data-lucide="type" class="w-3.5 h-3.5 text-amber-400"></i> <span class="hidden sm:inline">+ Text</span>
         </button>
-        <button id="btn-freeze-frame" class="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-700 text-zinc-200 text-[11px] font-medium transition" title="Capture Freeze Frame">
+        <button id="btn-freeze-frame" class="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-700 text-zinc-200 text-[11px] font-medium transition" title="Capture Freeze Frame (F)">
           <i data-lucide="snowflake" class="w-3.5 h-3.5 text-sky-400"></i> <span class="hidden md:inline">Freeze</span>
+        </button>
+        <button id="btn-voiceover" class="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-700 text-zinc-200 text-[11px] font-medium transition" title="Record Voiceover at Playhead (R)">
+          <i data-lucide="mic" class="w-3.5 h-3.5 text-red-400"></i> <span class="hidden md:inline" id="btn-voiceover-label">Voiceover</span>
         </button>
         <button id="btn-snap" class="flex items-center gap-1 px-2 py-1 rounded-md bg-purple-500/25 text-yellow-300 border border-purple-400/40 text-[11px] font-medium transition" title="Toggle Snap to Playhead/Edges">
           <i data-lucide="magnet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Snap</span>
@@ -709,9 +712,13 @@
         <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Split Selected Clip</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">S</kbd></div>
         <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Delete Selected Clip</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Delete</kbd></div>
         <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Duplicate Clip</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Ctrl + D</kbd></div>
-        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Undo / Redo</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Ctrl + Z / Y</kbd></div>
-        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Step Frame Left / Right</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">← / →</kbd></div>
+        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Undo</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Ctrl/Cmd + Z</kbd></div>
+        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Redo</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Ctrl/Cmd + Shift + Z or Ctrl + Y</kbd></div>
+        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Nudge Playhead (Shift = 1s)</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">← / →</kbd></div>
+        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Freeze Frame at Playhead</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">F</kbd></div>
+        <div class="flex justify-between py-1 border-b border-surface-800"><span class="text-zinc-400">Record Voiceover</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">R</kbd></div>
         <div class="flex justify-between py-1"><span class="text-zinc-400">Jump Start / End</span><kbd class="px-2 py-0.5 rounded bg-surface-800 text-zinc-200 font-mono">Home / End</kbd></div>
+        <p class="text-[10px] text-zinc-500 pt-1">Shortcuts pause while you type in a text field. Undo/redo covers add, delete, move, trim, split, text, captions, templates, speed, freeze, reverse and beat markers.</p>
       </div>
     </div>
   </div>
@@ -724,7 +731,7 @@
           <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-lg" />
           <div>
             <h2 class="font-extrabold text-base leading-tight">PikiStudio Studio</h2>
-            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.3.0</p>
+            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.4.0</p>
           </div>
         </div>
         <button data-close="modal-about" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -807,7 +814,7 @@
   <div id="toast-container" class="fixed top-14 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // If the icon CDN is unreachable (offline first load), keep the app working.
+    // Icons are vendored locally; if that file is ever missing, keep the app working.
     if (!window.lucide) window.lucide = { createIcons() {} };
     /* =====================================================================
        PIKISTUDIO — Free Open-Source Browser Video Editor
@@ -1021,6 +1028,7 @@
       captions: [], // { id, text, start, end } caption track cues
       captionStyle: { size: 40, color: '#ffffff', bg: '#000000', bgOpacity: 0.72, position: 'bottom' },
       showSafeZones: false,
+      beatMarkers: [], // seconds on the timeline, from audio beat detection
       history: [],
       historyIndex: -1,
     };
@@ -1548,6 +1556,7 @@
         captions: normalizeCaptions(state.captions),
         captionStyle: normalizeCaptionStyle(state.captionStyle),
         showSafeZones: !!state.showSafeZones,
+        beatMarkers: [...(state.beatMarkers || [])],
       };
     }
 
@@ -1590,6 +1599,7 @@
       state.playhead = 0;
       state.clips = [];
       state.captions = []; state.captionStyle = { ...DEFAULT_CAPTION_STYLE }; state.showSafeZones = false; updateSafeZones();
+      state.beatMarkers = [];
       state.selectedClipId = null;
       state.hasEditedCurrent = true;
       state.history = [];
@@ -1630,6 +1640,7 @@
       state.captions = normalizeCaptions(p.captions);
       state.captionStyle = normalizeCaptionStyle(p.captionStyle);
       state.showSafeZones = !!p.showSafeZones; updateSafeZones();
+      state.beatMarkers = Array.isArray(p.beatMarkers) ? p.beatMarkers : [];
       state.selectedClipId = state.clips[0]?.id || null;
       state.playhead = 0;
       state.hasEditedCurrent = true;
@@ -1725,6 +1736,7 @@
         captions: normalizeCaptions(state.captions),
         captionStyle: normalizeCaptionStyle(state.captionStyle),
         showSafeZones: !!state.showSafeZones,
+        beatMarkers: [...(state.beatMarkers || [])],
       });
       state.history = state.history.slice(0, state.historyIndex + 1);
       state.history.push(snap);
@@ -1756,6 +1768,7 @@
       state.captions = normalizeCaptions(data.captions);
       state.captionStyle = normalizeCaptionStyle(data.captionStyle);
       state.showSafeZones = !!data.showSafeZones; updateSafeZones();
+      state.beatMarkers = Array.isArray(data.beatMarkers) ? data.beatMarkers : [];
       if (!state.clips.some(c => c.id === state.selectedClipId)) {
         state.selectedClipId = null;
       }
@@ -1763,7 +1776,11 @@
       resizePreviewCanvas();
       renderTimeline();
       renderInspector();
+      renderFrame(state.playhead);
       updateUndoRedoButtons();
+      // Undo/redo is an edit too: autosave it, or a reload would resurrect
+      // the pre-undo state from IndexedDB.
+      if (state.hasEditedCurrent) saveCurrentProjectToLibrary(true);
     }
 
     function updateUndoRedoButtons() {
@@ -1791,6 +1808,7 @@
     /* ---------------- DEFAULT DEMO PROJECT ---------------- */
     function loadDefaultProject() {
       state.captions = []; state.captionStyle = { ...DEFAULT_CAPTION_STYLE }; state.showSafeZones = false; updateSafeZones();
+      state.beatMarkers = [];
       state.clips = [
         {
           id: genId('v'), track: 'video', kind: 'scene', sceneId: 'scene-sunset',
@@ -2339,7 +2357,7 @@
         .sort((a, b) => a.start - b.start);
 
       for (const clip of videoClips) {
-        const localT = (t - clip.start) * (clip.speed ?? 1);
+        const localT = clipSourceTime(clip, t - clip.start);
         const progress = Math.max(0, Math.min(1, (t - clip.start) / Math.max(0.01, clip.duration)));
         const elapsed = t - clip.start;
         const remain = (clip.start + clip.duration) - t;
@@ -2370,7 +2388,7 @@
           if (media && media.element) {
             if (clip.kind === 'uploaded-video' && !isExporting) {
               const desired = Math.min(media.duration || 10, localT % Math.max(0.1, media.duration || 10));
-              if (Math.abs(media.element.currentTime - desired) > 0.25) {
+              if (Math.abs(media.element.currentTime - desired) > (clip.reversed ? 0.03 : 0.25)) {
                 try { media.element.currentTime = desired; } catch (_) {}
               }
             }
@@ -2839,12 +2857,8 @@
     }
 
     function syncUploadedMediaPlayback(play) {
-      for (const m of state.uploadedMedia) {
-        if (m.element && (m.type === 'video' || m.type === 'audio')) {
-          if (play) { m.element.muted = state.muted; m.element.play().catch(() => {}); }
-          else { m.element.pause(); }
-        }
-      }
+      if (play) ensureAudioCtx();
+      syncMediaElements(state.playhead, !!play);
     }
 
     function startLoop() {
@@ -2869,6 +2883,7 @@
           }
         }
         tickSynthMusic(state.playhead);
+        syncMediaElements(state.playhead, true);
         renderFrame(state.playhead);
         updateTimecodes();
         rafId = requestAnimationFrame(step);
@@ -2893,6 +2908,15 @@
         tick.style.left = `${s * state.zoom}px`;
         tick.textContent = `${s}s`;
         ruler.appendChild(tick);
+      }
+
+      // Beat markers (from audio beat detection)
+      for (const bm of (state.beatMarkers || [])) {
+        const mark = document.createElement('div');
+        mark.className = 'beat-marker absolute top-0 bottom-0 w-px bg-red-400/90 pointer-events-none';
+        mark.style.left = `${bm * state.zoom}px`;
+        mark.title = `Beat ${bm.toFixed(2)}s`;
+        ruler.appendChild(mark);
       }
 
       // Clear lanes
@@ -3005,6 +3029,7 @@
         const startX = e.clientX;
         const origStart = clip.start;
         const origDur = clip.duration;
+        const origSourceOffset = Number(clip.sourceOffset) || 0;
         const durBadge = el.querySelector('.clip-dur-badge');
         let moved = false;
 
@@ -3022,6 +3047,10 @@
             newStart = Math.min(maxStart, newStart);
             clip.start = newStart;
             clip.duration = Math.max(0.2, (origStart + origDur) - newStart);
+            const trimDelta = newStart - origStart;
+            clip.sourceOffset = Math.max(0, origSourceOffset + (trimDelta >= 0
+              ? clipSourceOffset({ ...clip, duration: origDur }, trimDelta)
+              : -clipSourceOffset({ ...clip, duration: origDur }, -trimDelta)));
           } else if (handle === 'right') {
             let newEnd = Math.max(origStart + 0.2, origStart + origDur + dt);
             if (state.snap && Math.abs(newEnd - state.playhead) < 0.2) newEnd = Math.max(origStart + 0.2, state.playhead);
@@ -3111,8 +3140,18 @@
       }
       const leftDur = t - clip.start;
       const rightDur = clip.duration - leftDur;
+      const origDuration = clip.duration;
+      const splitSource = clipSourceTime(clip, leftDur);
+      const splitSpeed = clipInstantSpeed(clip, leftDur);
+      const endSpeed = clipSpeeds(clip).s1;
       clip.duration = leftDur;
+      if (clip.speedStart !== undefined || clip.speedEnd !== undefined) setClipSpeed(clip, clipSpeeds(clip).s0, splitSpeed);
       const clone = { ...clip, id: genId(clip.track[0]), start: t, duration: rightDur };
+      if (clone.speedStart !== undefined || clone.speedEnd !== undefined || splitSpeed !== 1) setClipSpeed(clone, splitSpeed, endSpeed);
+      clone.sourceOffset = clone.reversed
+        ? Math.max(0, splitSource - clipSourceOffset(clone, rightDur))
+        : splitSource;
+      void origDuration;
       state.clips.push(clone);
       state.selectedClipId = clone.id;
       snapshotState();
@@ -3167,6 +3206,261 @@
       };
       img.src = dataUrl;
     }
+
+    /* ---------------- v0.4.0: SPEED RAMP, REVERSE, VOICEOVER, BEATS,
+       NOISE REDUCTION & IMPORTED-AUDIO EXPORT MIX ----------------
+       Speed model: each clip has speedStart/speedEnd (falling back to the
+       older single `speed`). Timeline duration stays fixed; the source
+       time consumed is the integral of the ramp, so a 2x clip shows twice
+       as much source in the same timeline slot. Reverse plays that same
+       source window backwards (frame-seeked; smoothest on short clips). */
+    function clipSpeeds(clip) {
+      const s0 = Number(clip.speedStart ?? clip.speed ?? 1) || 1;
+      const s1 = Number(clip.speedEnd ?? clip.speedStart ?? clip.speed ?? 1) || 1;
+      return { s0: Math.max(0.1, Math.min(8, s0)), s1: Math.max(0.1, Math.min(8, s1)) };
+    }
+    function clipInstantSpeed(clip, elapsed) {
+      const { s0, s1 } = clipSpeeds(clip);
+      const prog = Math.max(0, Math.min(1, elapsed / Math.max(0.01, clip.duration)));
+      return s0 + (s1 - s0) * prog;
+    }
+    function clipSourceOffset(clip, elapsed) {
+      const { s0, s1 } = clipSpeeds(clip);
+      const e = Math.max(0, Math.min(clip.duration, elapsed));
+      return s0 * e + ((s1 - s0) * e * e) / (2 * Math.max(0.01, clip.duration));
+    }
+    function clipSourceTime(clip, elapsed) {
+      const base = Number(clip.sourceOffset) || 0;
+      const off = clipSourceOffset(clip, elapsed);
+      if (clip.reversed) return Math.max(0, base + clipSourceOffset(clip, clip.duration) - off);
+      return base + off;
+    }
+    function setClipSpeed(clip, s0, s1) {
+      clip.speedStart = Math.max(0.1, Math.min(8, Number(s0) || 1));
+      clip.speedEnd = Math.max(0.1, Math.min(8, Number(s1 ?? s0) || 1));
+      clip.speed = clip.speedStart; // back-compat for older saves/tools
+    }
+    function toggleClipReverse(clip) {
+      clip.reversed = !clip.reversed;
+      snapshotState(); renderTimeline(); renderInspector(); renderFrame(state.playhead);
+      showToast(clip.reversed ? 'Clip reversed — plays backwards (frame-seeked, smoothest on short clips)' : 'Clip plays forwards again', 'success');
+      return clip.reversed;
+    }
+
+    /* Imported-media audio routing: uploaded audio clips and the audio
+       inside uploaded video clips are routed through Web Audio into the
+       master gain, which feeds both the speakers and the export stream —
+       so they are audible in preview AND in the exported file (the v0.2
+       gap). Only blob:/data:/same-origin media can be routed this way;
+       cross-origin URL imports without CORS keep playing directly in
+       preview but cannot be captured into the export mix. */
+    function mediaCanRoute(m) {
+      if (!m || !m.url) return false;
+      if (m.url.startsWith('blob:') || m.url.startsWith('data:')) return true;
+      try { return new URL(m.url, location.href).origin === location.origin; } catch (_) { return false; }
+    }
+    function routeMediaAudio(m) {
+      if (m._audioChain || !mediaCanRoute(m)) return m._audioChain || null;
+      const ctx = ensureAudioCtx();
+      if (!ctx || !masterGain || !m.element) return null;
+      try {
+        const source = ctx.createMediaElementSource(m.element);
+        const filter = ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 10;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = 0; comp.ratio.value = 1; comp.attack.value = 0.003; comp.release.value = 0.25;
+        const gain = ctx.createGain(); gain.gain.value = 0;
+        source.connect(filter); filter.connect(comp); comp.connect(gain); gain.connect(masterGain);
+        m._audioChain = { source, filter, comp, gain };
+        m.element.muted = false;
+      } catch (err) {
+        m._audioChain = null; // already routed elsewhere / unsupported: direct playback fallback
+      }
+      return m._audioChain;
+    }
+    /* Keep every uploaded audio/video element in sync with the timeline:
+       only the clip under the playhead plays, at the clip's ramped speed,
+       volume, mute and noise-reduction settings. Used by preview + export. */
+    function syncMediaElements(t, active) {
+      for (const m of state.uploadedMedia) {
+        if (!m.element || (m.type !== 'video' && m.type !== 'audio')) continue;
+        const clip = state.clips.find(c => c.mediaId === m.id && t >= c.start && t < c.start + c.duration &&
+          ((m.type === 'audio' && c.track === 'audio') || (m.type === 'video' && c.track === 'video')));
+        const chain = active && clip ? routeMediaAudio(m) : m._audioChain;
+        if (!active || !clip) {
+          if (chain) chain.gain.gain.value = 0;
+          if (!m.element.paused) { try { m.element.pause(); } catch (_) {} }
+          continue;
+        }
+        const elapsed = t - clip.start;
+        const vol = Math.max(0, Math.min(1.5, clip.volume ?? 1)) * (clip.muted ? 0 : 1);
+        if (chain) {
+          chain.gain.gain.value = vol;
+          // Noise reduction: 120 Hz high-pass (rumble/handling) + a firm
+          // dynamics gate-style compressor for low-level hiss between words.
+          chain.filter.frequency.value = clip.noiseReduction ? 120 : 10;
+          chain.comp.threshold.value = clip.noiseReduction ? -42 : 0;
+          chain.comp.ratio.value = clip.noiseReduction ? 12 : 1;
+          m.element.muted = false;
+        } else {
+          m.element.muted = !!state.muted || !!clip.muted;
+          try { m.element.volume = Math.max(0, Math.min(1, vol)); } catch (_) {}
+        }
+        let desired = clipSourceTime(clip, elapsed);
+        const mediaDur = Number(m.duration) || Number(m.element.duration) || 0;
+        if (mediaDur > 0) desired = Math.min(desired, Math.max(0, mediaDur - 0.05));
+        if (clip.reversed) {
+          if (!m.element.paused) { try { m.element.pause(); } catch (_) {} }
+          if (Math.abs((m.element.currentTime || 0) - desired) > 0.03) {
+            try { m.element.currentTime = desired; } catch (_) {}
+          }
+        } else {
+          try { m.element.playbackRate = Math.max(0.25, Math.min(4, clipInstantSpeed(clip, elapsed))); } catch (_) {}
+          if (Math.abs((m.element.currentTime || 0) - desired) > 0.35) {
+            try { m.element.currentTime = desired; } catch (_) {}
+          }
+          if (m.element.paused) m.element.play().catch(() => {});
+        }
+      }
+    }
+
+    /* Voiceover recording: microphone -> audio clip at the playhead.
+       The recording is stored like any imported audio (IndexedDB), so it
+       survives reloads and is mixed into exports. */
+    let voiceRecorder = null, voiceStream = null, voiceChunks = [], voiceStartedMs = 0, voiceStartAt = 0, voiceStatusCb = null;
+    function voiceoverSupported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+    }
+    function setVoiceoverUi(recording, msg) {
+      const label = document.getElementById('btn-voiceover-label');
+      if (label) label.textContent = recording ? 'Stop ●' : 'Voiceover';
+      const btn = document.getElementById('btn-voiceover');
+      if (btn) btn.classList.toggle('text-red-300', !!recording);
+      const st = document.getElementById('voiceover-status');
+      if (st && msg) st.textContent = msg;
+      const tabBtn = document.getElementById('btn-voiceover-tab');
+      if (tabBtn) tabBtn.textContent = recording ? '■ Stop voiceover' : '● Record voiceover';
+      if (voiceStatusCb && msg) voiceStatusCb(msg);
+    }
+    async function startVoiceover(onStatus) {
+      voiceStatusCb = onStatus || voiceStatusCb;
+      if (voiceRecorder && voiceRecorder.state === 'recording') { stopVoiceover(); return true; }
+      if (!voiceoverSupported()) {
+        const msg = 'Voiceover recording is not supported in this browser (needs microphone access + MediaRecorder). Try Chrome, Edge or Safari on HTTPS/localhost.';
+        setVoiceoverUi(false, msg); showToast(msg, 'error'); return false;
+      }
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (err) {
+        const msg = err && err.name === 'NotAllowedError'
+          ? 'Microphone permission was denied. Allow microphone access in the browser address bar, then try again.'
+          : 'Could not open the microphone (' + ((err && err.name) || 'error') + '). Check a mic is connected and not in use by another app.';
+        setVoiceoverUi(false, msg); showToast(msg, 'error'); return false;
+      }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', ''].find(x => !x || MediaRecorder.isTypeSupported(x));
+      voiceStream = stream; voiceChunks = []; voiceStartAt = state.playhead; voiceStartedMs = performance.now();
+      try { voiceRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+      catch (_) { voiceRecorder = new MediaRecorder(stream); }
+      voiceRecorder.ondataavailable = (e) => { if (e.data && e.data.size) voiceChunks.push(e.data); };
+      voiceRecorder.onstop = finishVoiceover;
+      voiceRecorder.start(200);
+      setVoiceoverUi(true, `Recording voiceover at ${formatTime(voiceStartAt)}… tap Stop when done.`);
+      showToast('Recording voiceover… tap Voiceover again to stop');
+      return true;
+    }
+    function stopVoiceover() {
+      if (voiceRecorder && voiceRecorder.state === 'recording') { try { voiceRecorder.stop(); } catch (_) {} return true; }
+      return false;
+    }
+    async function finishVoiceover() {
+      const rec = voiceRecorder; voiceRecorder = null;
+      if (voiceStream) { voiceStream.getTracks().forEach(tr => { try { tr.stop(); } catch (_) {} }); voiceStream = null; }
+      const measured = Math.max(0.3, (performance.now() - voiceStartedMs) / 1000);
+      const type = (rec && rec.mimeType) || 'audio/webm';
+      const blob = new Blob(voiceChunks, { type }); voiceChunks = [];
+      if (!blob.size) { setVoiceoverUi(false, 'Recording was empty — nothing added.'); return; }
+      const url = URL.createObjectURL(blob);
+      const element = document.createElement('audio'); element.preload = 'auto'; element.src = url;
+      const metaDur = await new Promise(resolve => {
+        let done = false; const fin = v => { if (!done) { done = true; resolve(v); } };
+        element.onloadedmetadata = () => fin(Number.isFinite(element.duration) && element.duration > 0 ? element.duration : measured);
+        element.onerror = () => fin(measured);
+        setTimeout(() => fin(measured), 900);
+      });
+      const duration = Math.max(0.3, Math.min(600, metaDur || measured));
+      const mId = genId('m');
+      const item = { id: mId, name: `Voiceover ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, type: 'audio', url, element, duration, blob, mime: type, voiceover: true };
+      state.uploadedMedia.push(item);
+      const clip = { id: genId('a'), track: 'audio', kind: 'uploaded-audio', mediaId: mId, voiceover: true,
+        name: item.name, start: Number(voiceStartAt.toFixed(3)), duration: Number(duration.toFixed(3)), color: '#ef4444', volume: 1, muted: false, noiseReduction: true };
+      state.clips.push(clip); state.selectedClipId = clip.id;
+      snapshotState(); renderTimeline(); renderInspector();
+      if (state.activeTab === 'audio') renderLeftDrawer();
+      setVoiceoverUi(false, `Voiceover added at ${formatTime(clip.start)} (${duration.toFixed(1)}s). Noise reduction is on — toggle it in the Inspector.`);
+      showToast('Voiceover added to the Audio track', 'success');
+    }
+
+    /* Beat detection (simple, local): energy-onset peaks in the audio.
+       Good for music with a clear beat; it is a guide, not a metronome. */
+    function computeBeatTimes(channelData, sampleRate, maxBeats = 200) {
+      const hop = 512, win = 1024;
+      const frames = Math.floor((channelData.length - win) / hop);
+      if (frames < 8) return [];
+      const rms = new Float32Array(frames);
+      for (let f = 0; f < frames; f++) {
+        let sum = 0; const off = f * hop;
+        for (let i = 0; i < win; i += 4) { const v = channelData[off + i]; sum += v * v; }
+        rms[f] = Math.sqrt(sum / (win / 4));
+      }
+      const onset = new Float32Array(frames);
+      let mean = 0;
+      for (let f = 1; f < frames; f++) { onset[f] = Math.max(0, rms[f] - rms[f - 1]); mean += onset[f]; }
+      mean /= frames;
+      let varSum = 0;
+      for (let f = 0; f < frames; f++) varSum += (onset[f] - mean) ** 2;
+      const threshold = mean + 1.4 * Math.sqrt(varSum / frames);
+      const minGapFrames = Math.max(1, Math.round(0.28 * sampleRate / hop));
+      const beats = []; let last = -minGapFrames;
+      for (let f = 2; f < frames - 1 && beats.length < maxBeats; f++) {
+        if (onset[f] > threshold && onset[f] >= onset[f - 1] && onset[f] >= onset[f + 1] && f - last >= minGapFrames) {
+          beats.push(Number((f * hop / sampleRate).toFixed(3))); last = f;
+        }
+      }
+      return beats;
+    }
+    async function detectBeatsForClip(clip) {
+      const target = clip || state.clips.find(c => c.id === state.selectedClipId && c.track === 'audio' && c.mediaId) ||
+        state.clips.find(c => c.track === 'audio' && c.mediaId);
+      if (!target) { showToast('Add an imported audio or voiceover clip first, then detect beats', 'error'); return []; }
+      const media = state.uploadedMedia.find(m => m.id === target.mediaId);
+      if (!media) { showToast('That audio file is not loaded — re-import it to detect beats', 'error'); return []; }
+      try {
+        showToast('Analysing audio for beats…');
+        let buf;
+        if (media.blob) buf = await media.blob.arrayBuffer();
+        else buf = await (await fetch(media.url)).arrayBuffer();
+        const ctx = ensureAudioCtx();
+        if (!ctx) throw new Error('Web Audio unavailable');
+        const audio = await ctx.decodeAudioData(buf.slice(0));
+        const times = computeBeatTimes(audio.getChannelData(0), audio.sampleRate);
+        const markers = times.map(x => Number((target.start + x).toFixed(3)))
+          .filter(x => x >= target.start && x < target.start + target.duration);
+        if (markers.length < 2) {
+          showToast('No clear beat found in that audio — markers unchanged. Music with a strong beat works best.', 'error');
+          return [];
+        }
+        state.beatMarkers = markers;
+        snapshotState(); renderTimeline();
+        showToast(`Found ${markers.length} beat marker(s) on the ruler`, 'success');
+        return markers;
+      } catch (err) {
+        showToast('Beat detection could not read that audio (' + ((err && err.name) || 'error') + '). Local imported files work best.', 'error');
+        return [];
+      }
+    }
+    window.PikiStudioEditing = { clipSpeeds, clipInstantSpeed, clipSourceTime, setClipSpeed, toggleClipReverse,
+      startVoiceover, stopVoiceover, voiceoverSupported, isRecordingVoiceover: () => !!(voiceRecorder && voiceRecorder.state === 'recording'),
+      computeBeatTimes, detectBeatsForClip, syncMediaElements };
 
     /* ---------------- LEFT DRAWER TABS ---------------- */
     /* ---------------- BROWSER-NATIVE AI STUDIO ENGINE ---------------- */
@@ -3676,7 +3970,19 @@
       }
 
       else if (state.activeTab === 'audio') {
-        container.innerHTML = `<p class="text-[11px] text-purple-200 bg-purple-500/15 border border-purple-400/25 rounded-lg p-2">100% Royalty-Free (CC0) synthesized locally with Web Audio. Safe for YouTube, TikTok &amp; commercial use.</p>`;
+        container.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-surface-800 border border-red-400/30 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">Voiceover</div>
+            <p id="voiceover-status" class="text-[11px] leading-relaxed text-zinc-400">${voiceoverSupported()
+              ? 'Record your voice at the playhead. It lands on the Audio track, is saved on this device, and is mixed into exports.'
+              : 'Voiceover recording is not supported in this browser (needs microphone + MediaRecorder). Try Chrome, Edge or Safari on HTTPS/localhost.'}</p>
+            <button id="btn-voiceover-tab" type="button" class="w-full py-1.5 rounded-lg bg-red-500/85 hover:bg-red-400 text-white font-bold text-[11px]">● Record voiceover</button>
+            <button id="btn-detect-beats" type="button" class="w-full py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-zinc-100 font-semibold text-[11px]">Detect beats in selected audio</button>
+            <p class="text-[10px] text-zinc-500">Beat markers appear on the timeline ruler to help you cut on the beat.${(state.beatMarkers || []).length ? ` Currently ${(state.beatMarkers || []).length} marker(s).` : ''}</p>
+          </div>
+          <p class="text-[11px] text-purple-200 bg-purple-500/15 border border-purple-400/25 rounded-lg p-2">100% Royalty-Free (CC0) synthesized locally with Web Audio. Safe for YouTube, TikTok &amp; commercial use.</p>`;
+        container.querySelector('#btn-voiceover-tab').onclick = () => startVoiceover();
+        container.querySelector('#btn-detect-beats').onclick = () => detectBeatsForClip();
         ['music', 'sfx'].forEach(cat => {
           const title = document.createElement('div');
           title.className = 'text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pt-2';
@@ -4654,6 +4960,7 @@
           state.bgColor = e.target.value;
           renderFrame(state.playhead);
         });
+        box.querySelector('#proj-bg-color').addEventListener('change', () => snapshotState());
         return;
       }
 
@@ -4721,6 +5028,7 @@
           clip.text = e.target.value; clip.name = e.target.value || 'Text';
           renderTimeline(); renderFrame(state.playhead);
         });
+        txtDiv.querySelector('textarea').addEventListener('change', () => snapshotState());
         box.appendChild(txtDiv);
 
         box.appendChild(sliderRow('Font Size', clip.fontSize ?? 52, 18, 120, 1, 'px', v => clip.fontSize = v));
@@ -4743,6 +5051,7 @@
             </select></label>
         `;
         colDiv.querySelector('#txt-col').addEventListener('input', e => { clip.color = e.target.value; renderFrame(state.playhead); });
+        colDiv.querySelector('#txt-col').addEventListener('change', () => { snapshotState(); renderTimeline(); });
         colDiv.querySelector('#txt-anim').addEventListener('change', e => { clip.animation = e.target.value; snapshotState(); renderFrame(state.playhead); });
         box.appendChild(colDiv);
         return;
@@ -4751,6 +5060,23 @@
       // AUDIO CONTROLS
       if (clip.track === 'audio') {
         box.appendChild(sliderRow('Volume', Math.round((clip.volume ?? 0.8) * 100), 0, 150, 5, '%', v => clip.volume = v / 100));
+        if (clip.mediaId) {
+          const sp = clipSpeeds(clip);
+          box.appendChild(sliderRow('Speed start', Number(sp.s0.toFixed(2)), 0.25, 4, 0.25, 'x', v => setClipSpeed(clip, v, clipSpeeds(clip).s1)));
+          box.appendChild(sliderRow('Speed end (ramp)', Number(sp.s1.toFixed(2)), 0.25, 4, 0.25, 'x', v => setClipSpeed(clip, clipSpeeds(clip).s0, v)));
+          const audTools = document.createElement('div');
+          audTools.className = 'space-y-1.5 pt-1';
+          audTools.innerHTML = `
+            <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-800 border border-surface-700/70 text-[11px] text-zinc-200">
+              <span>Noise reduction <span class="text-zinc-500">(high-pass + gate, preview + export)</span></span>
+              <input id="insp-noise" type="checkbox" ${clip.noiseReduction ? 'checked' : ''} class="accent-yellow-400 w-4 h-4 cursor-pointer" /></label>
+            <button id="insp-beats" type="button" class="w-full py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] font-medium text-zinc-100">Detect beats → ruler markers</button>
+            <p class="text-[10px] text-zinc-500 leading-snug">Imported audio and voiceovers are mixed into exports. Speed ramp changes pitch like tape (no pitch correction).</p>`;
+          audTools.querySelector('#insp-noise').addEventListener('change', e => { clip.noiseReduction = e.target.checked; snapshotState(); });
+          audTools.querySelector('#insp-beats').onclick = () => detectBeatsForClip(clip);
+          box.appendChild(audTools);
+        }
+        lucide.createIcons();
         return;
       }
 
@@ -4800,8 +5126,25 @@
       if (clip.track === 'video') {
         const spSec = document.createElement('div');
         spSec.className = 'space-y-2.5 pt-2 border-t border-surface-700/70';
-        spSec.innerHTML = `<div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Speed &amp; Keyframe Zoom</div>`;
-        spSec.appendChild(sliderRow('Speed', Number((clip.speed ?? 1).toFixed(2)), 0.25, 4, 0.25, 'x', v => clip.speed = v));
+        spSec.innerHTML = `<div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Speed, Reverse &amp; Freeze</div>`;
+        const vsp = clipSpeeds(clip);
+        spSec.appendChild(sliderRow('Speed start', Number(vsp.s0.toFixed(2)), 0.25, 4, 0.25, 'x', v => setClipSpeed(clip, v, clipSpeeds(clip).s1)));
+        spSec.appendChild(sliderRow('Speed end (ramp)', Number(vsp.s1.toFixed(2)), 0.25, 4, 0.25, 'x', v => setClipSpeed(clip, clipSpeeds(clip).s0, v)));
+        const vidTools = document.createElement('div');
+        vidTools.className = 'space-y-1.5';
+        vidTools.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="insp-reverse" type="button" class="py-1.5 rounded-lg border text-[11px] font-medium ${clip.reversed ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/50' : 'bg-surface-800 hover:bg-surface-700 border-surface-700 text-zinc-100'}">${clip.reversed ? 'Reversed ✓ (tap to undo)' : 'Reverse clip'}</button>
+            <button id="insp-freeze" type="button" class="py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] font-medium text-zinc-100">Freeze frame here</button>
+          </div>
+          ${clip.kind === 'uploaded-video' ? `<label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-800 border border-surface-700/70 text-[11px] text-zinc-200">
+            <span>Noise reduction <span class="text-zinc-500">(clip audio, preview + export)</span></span>
+            <input id="insp-noise" type="checkbox" ${clip.noiseReduction ? 'checked' : ''} class="accent-yellow-400 w-4 h-4 cursor-pointer" /></label>` : ''}
+          <p class="text-[10px] text-zinc-500 leading-snug">Timeline length stays fixed — speed changes how much source plays inside it. Reverse is frame-seeked, smoothest on short clips. Freeze inserts a 3s still of the current frame at the playhead.</p>`;
+        vidTools.querySelector('#insp-reverse').onclick = () => toggleClipReverse(clip);
+        vidTools.querySelector('#insp-freeze').onclick = () => freezeFrameAtPlayhead();
+        vidTools.querySelector('#insp-noise')?.addEventListener('change', e => { clip.noiseReduction = e.target.checked; snapshotState(); });
+        spSec.appendChild(vidTools);
         spSec.appendChild(sliderRow('Ken Burns Zoom', Math.round((clip.keyframeZoom ?? 1) * 100), 100, 140, 1, '%', v => clip.keyframeZoom = v / 100));
         box.appendChild(spSec);
 
@@ -5013,6 +5356,7 @@
       exportCancelRequested = false;
       document.getElementById('btn-cancel-export').textContent = 'Cancel export';
       ensureAudioCtx();
+      if (masterGain) masterGain.gain.value = 0.75; // preview mute must not silence the export
       triggeredSfxKeys.clear();
       lastBeatKey = '';
 
@@ -5035,7 +5379,8 @@
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = async () => {
         activeRecorder = null;
-        syncUploadedMediaPlayback(false);
+        syncMediaElements(0, false);
+        if (masterGain) masterGain.gain.value = state.muted ? 0 : 0.75;
         document.getElementById('btn-cancel-export').textContent = 'Cancel';
         if (exportCancelRequested) {
           isExporting = false;
@@ -5094,7 +5439,7 @@
           try { m.element.currentTime = 0; } catch (_) {}
         }
       }
-      syncUploadedMediaPlayback(true);
+      syncMediaElements(0, true);
       recorder.start(100);
 
       const tick = () => {
@@ -5112,6 +5457,7 @@
           return;
         }
         tickSynthMusic(elapsed);
+        syncMediaElements(elapsed, true);
         renderFrame(elapsed, expCtx, dims.w, dims.h);
         requestAnimationFrame(tick);
       };
@@ -5140,6 +5486,7 @@
         captions: normalizeCaptions(state.captions),
         captionStyle: normalizeCaptionStyle(state.captionStyle),
         showSafeZones: !!state.showSafeZones,
+        beatMarkers: [...(state.beatMarkers || [])],
       };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       triggerDownload(URL.createObjectURL(blob), `${safeFilename()}.pikistudio.json`);
@@ -5213,6 +5560,7 @@
     document.getElementById('btn-duplicate').onclick = duplicateSelectedClip;
     document.getElementById('btn-delete').onclick = deleteSelectedClip;
     document.getElementById('btn-freeze-frame').onclick = freezeFrameAtPlayhead;
+    document.getElementById('btn-voiceover').onclick = () => startVoiceover();
     document.getElementById('btn-quick-text').onclick = () => {
       const clip = {
         id: genId('t'), track: 'text', kind: 'text',
@@ -5290,6 +5638,7 @@
           state.captions = normalizeCaptions(parsed.captions);
           state.captionStyle = normalizeCaptionStyle(parsed.captionStyle);
           state.showSafeZones = !!parsed.showSafeZones; updateSafeZones();
+          state.beatMarkers = Array.isArray(parsed.beatMarkers) ? parsed.beatMarkers : [];
           document.getElementById('project-name-input').value = state.projectName;
           document.getElementById('aspect-ratio-select').value = state.aspectRatio;
           state.projectId = genId('proj'); state.hasEditedCurrent = true;
@@ -5316,14 +5665,20 @@
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-      else if (e.key === 's' || e.key === 'S') { splitSelectedClip(); }
+      const mod = e.ctrlKey || e.metaKey;
+      const key = (e.key || '').toLowerCase();
+      if (mod && key === 'z' && e.shiftKey) { e.preventDefault(); redo(); }
+      else if (mod && key === 'z') { e.preventDefault(); undo(); }
+      else if (mod && key === 'y') { e.preventDefault(); redo(); }
+      else if (mod && key === 'd') { e.preventDefault(); duplicateSelectedClip(); }
+      else if (mod) { return; }
+      else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (key === 's') { splitSelectedClip(); }
+      else if (key === 'f') { freezeFrameAtPlayhead(); }
+      else if (key === 'r') { startVoiceover(); }
       else if (e.key === 'Delete' || e.key === 'Backspace') { deleteSelectedClip(); }
-      else if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); duplicateSelectedClip(); }
-      else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
-      else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); }
-      else if (e.key === 'ArrowLeft') { state.playhead = Math.max(0, state.playhead - 1/30); updateTimecodes(); renderFrame(state.playhead); }
-      else if (e.key === 'ArrowRight') { state.playhead = Math.min(getTotalDuration(), state.playhead + 1/30); updateTimecodes(); renderFrame(state.playhead); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); state.playhead = Math.max(0, state.playhead - (e.shiftKey ? 1 : 1/30)); updateTimecodes(); renderFrame(state.playhead); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); state.playhead = Math.min(getTotalDuration(), state.playhead + (e.shiftKey ? 1 : 1/30)); updateTimecodes(); renderFrame(state.playhead); }
       else if (e.key === 'Home') { state.playhead = 0; updateTimecodes(); renderFrame(0); }
       else if (e.key === 'End') { state.playhead = getTotalDuration(); updateTimecodes(); renderFrame(state.playhead); }
     });
