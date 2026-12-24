@@ -46,7 +46,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.4.0
+## Features in v0.5.0
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -112,6 +112,31 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
     markers on the timeline ruler (best on music with a clear beat)
   - **Noise reduction** toggle per audio/video clip: 120 Hz high-pass
     plus a dynamics gate-style compressor, in preview and export
+
+## On KirraNAS (v0.5.0)
+
+PikiStudio is a built-in KirraNAS app — no Docker, no extra install, no
+separate account. On your NAS open **Installed Apps → PikiStudio**
+(or the App Store card) and choose **Continue with KirraNAS**; the
+editor opens at `https://<your-nas>:8768/apps/pikistudio/` behind your
+KirraNAS login, signed in as you. Opening that address directly also
+asks for your KirraNAS login first — there is no PikiStudio password.
+
+Inside KirraNAS you also get:
+
+- **Import from NAS** (Media tab / NAS button): browse your home
+  folder, pools (`/srv`), mounts/shares (`/mnt`) and configured shares
+  you have permission for, and import video/photo/audio straight into
+  the project (progress shown).
+- **Save project to NAS**: writes `<project>.pikistudio.json` to a
+  folder you pick.
+- **Export → KirraNAS destination**: pick a NAS folder, export as
+  usual; the rendered MP4/WebM/PNG is saved to that folder with upload
+  progress and the exact saved path shown in the export window.
+
+Standalone PikiStudio (this repo on GitHub Pages, a local server or a
+file) hides all NAS controls, makes no NAS requests, and keeps working
+fully offline exactly as before. Concept and creation: Arib Mahmud.
 
 ## Known gaps / roadmap
 

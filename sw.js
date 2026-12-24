@@ -2,7 +2,7 @@
 // vendored Tailwind/Lucide/font assets) so the editor works fully offline
 // after the first load. Bump CACHE_NAME on every release; old caches are
 // deleted on activate.
-const CACHE_NAME = 'pikistudio-v4';
+const CACHE_NAME = 'pikistudio-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,9 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // KirraNAS API calls (media browse/import/save) must always hit the
+  // network with the KirraNAS session — never serve them from cache.
+  if (new URL(e.request.url).pathname.includes('/api/')) return;
   // Only handle our own origin. Cross-origin requests (e.g. media imported
   // from a URL) must fail cleanly when offline, never receive index.html
   // in place of the real file.

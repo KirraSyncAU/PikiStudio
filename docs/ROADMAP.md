@@ -1,6 +1,6 @@
 # PikiStudio parity & roadmap checklist
 
-Status key: ✅ included (v0.4.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
+Status key: ✅ included (v0.5.0 unless noted) · 🔜 deferred (planned) · ⛔ out of scope
 
 ## First run & install
 - ✅ Runs in browser on phone and computer, no account, no install required
@@ -74,8 +74,27 @@ Status key: ✅ included (v0.4.0 unless noted) · 🔜 deferred (planned) · ⛔
   never a renamed WebM; audio AAC or Opus depending on browser)
 - ✅ Export progress bar with cancel (v0.2.0)
 
+## KirraNAS integration (v0.5.0)
+- ✅ Built-in KirraNAS app: App Store card + Installed Apps, zero-setup
+  (no Docker/native install), served by KirraNAS at
+  `/apps/pikistudio/` behind the KirraNAS login; gate page
+  `/gate/pikistudio` offers Continue with KirraNAS, direct access
+  redirects to the KirraNAS login and back; identity (username/role)
+  shown in the editor, no separate PikiStudio account
+- ✅ NAS media picker: browse home/pools/mounts/shares via KirraNAS
+  file APIs (permission-respecting: own home only for normal users,
+  share read/write rules honoured), import video/image/audio with
+  progress into the timeline + IndexedDB project
+- ✅ Save project (`.pikistudio.json`) and export video/PNG to a
+  chosen NAS folder via picker, upload progress + exact saved path
+  shown; failures say so and keep the Device export path available
+- ✅ Standalone (Pages/local/offline) hides NAS controls, makes zero
+  NAS requests, offline precache unchanged (service worker v5 never
+  caches `/api/` calls)
+
 ## Accounts, cloud, monetisation
-- ⛔ Accounts / cloud storage — local-first by design
+- ⛔ Accounts / cloud storage — local-first by design (KirraNAS mode
+  uses your existing KirraNAS login and your own NAS storage)
 - ⛔ Subscriptions, watermarks, ads — free and open source
 
 ## Verification notes (v0.4.0)

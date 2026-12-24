@@ -297,6 +297,7 @@
       <button id="btn-shortcuts" class="hidden sm:flex p-1.5 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white transition" title="Keyboard Shortcuts">
         <i data-lucide="keyboard" class="w-4 h-4"></i>
       </button>
+      <button id="btn-nas" class="hidden items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold border border-emerald-400/40 transition" title="KirraNAS: import media from your NAS, save project/video to your NAS"><i data-lucide="server" class="w-3.5 h-3.5"></i><span id="btn-nas-label">NAS</span></button>
       <button id="btn-save-project" class="hidden md:flex items-center gap-1 px-2 py-1 rounded-md bg-surface-800 hover:bg-surface-700 text-zinc-300 text-xs font-medium border border-surface-700 transition" title="Save Project File (.json)">
         <i data-lucide="save" class="w-3.5 h-3.5"></i> Save
       </button>
@@ -600,6 +601,7 @@
             <button type="button" data-dest="x" class="export-dest-btn px-2 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-300 border border-surface-700 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition">
               <i data-lucide="at-sign" class="w-4 h-4 text-zinc-200"></i><span>X / Post</span>
             </button>
+            <button type="button" data-dest="kirranas" id="export-dest-kirranas" class="hidden export-dest-btn px-2 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-300 border border-surface-700 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition"><i data-lucide="server" class="w-4 h-4 text-emerald-300"></i><span>KirraNAS</span></button>
             <button type="button" data-dest="anywhere" class="export-dest-btn px-2 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-300 border border-surface-700 font-semibold text-[11px] flex flex-col items-center gap-0.5 transition">
               <i data-lucide="share-2" class="w-4 h-4 text-yellow-300"></i><span>Any App</span>
             </button>
@@ -680,6 +682,7 @@
           All rendering happens 100% locally in your browser—your media never leaves your device. 4K/8K video encoding performance depends on your device's GPU &amp; RAM; if a device limits real-time 8K video encoding, try 4K WebM or 8K PNG frame export.
         </p>
 
+        <div id="export-nas-result" class="hidden px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[11px] leading-relaxed"></div>
         <!-- Progress -->
         <div id="export-progress-wrap" class="hidden space-y-1.5 pt-1">
           <div class="flex justify-between text-[11px]">
@@ -696,6 +699,36 @@
         <button id="btn-start-export" class="px-4 py-2 rounded-lg bg-gradient-to-r from-yellow-400 to-purple-500 hover:from-yellow-300 hover:to-purple-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Start Export
         </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- KIRRANAS PICKER MODAL (only used when served by KirraNAS) -->
+  <div id="modal-nas" class="hidden fixed inset-0 z-[68] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col" style="max-height:88vh">
+      <div class="px-5 py-4 border-b border-surface-700/80 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2"><i data-lucide="server" class="w-5 h-5 text-emerald-300"></i>
+          <h2 id="nas-title" class="font-bold text-base">KirraNAS files</h2></div>
+        <button data-close="modal-nas" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="px-5 py-3 space-y-2.5 text-xs overflow-y-auto">
+        <p id="nas-user" class="text-[11px] text-zinc-400"></p>
+        <div id="nas-shortcuts" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex items-center gap-1.5">
+          <button id="nas-up" type="button" class="px-2 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-200 font-semibold shrink-0">↑ Up</button>
+          <div id="nas-path" class="min-w-0 flex-1 truncate font-mono text-[11px] text-emerald-200 bg-surface-800 border border-surface-700 rounded-lg px-2 py-1.5">/</div>
+        </div>
+        <div id="nas-entries" class="space-y-1"></div>
+        <p id="nas-status" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+        <div id="nas-progress-wrap" class="hidden space-y-1">
+          <div class="flex justify-between text-[11px]"><span id="nas-progress-text" class="text-emerald-300 font-medium">Working…</span><span id="nas-progress-pct" class="font-mono text-zinc-300">0%</span></div>
+          <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden"><div id="nas-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-yellow-400 transition-all duration-100" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-surface-850 border-t border-surface-700/80 flex flex-wrap justify-end gap-2 shrink-0">
+        <button id="nas-save-project" type="button" class="hidden px-3.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-100 text-xs font-semibold transition">Save project here</button>
+        <button id="nas-choose" type="button" class="hidden px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition">Use this folder</button>
+        <button data-close="modal-nas" type="button" class="px-3.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-200 text-xs font-medium transition">Close</button>
       </div>
     </div>
   </div>
@@ -731,7 +764,7 @@
           <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-lg" />
           <div>
             <h2 class="font-extrabold text-base leading-tight">PikiStudio Studio</h2>
-            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.4.0</p>
+            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.5.0</p>
           </div>
         </div>
         <button data-close="modal-about" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -3863,6 +3896,19 @@
           <div class="text-[9px] text-zinc-500 pointer-events-none">or drag &amp; drop files here</div>
         `;
         container.appendChild(uploadCard);
+        if (window.PikiNAS && window.PikiNAS.enabled) {
+          const nasCard = document.createElement('div');
+          nasCard.className = 'p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/40 space-y-1.5';
+          nasCard.innerHTML = `<div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-200">KirraNAS</div>
+            <div class="text-[10px] text-zinc-400">Browse your pools, shares and home folder. Import media, or save this project / exported video back to the NAS.</div>
+            <div class="flex gap-1.5">
+              <button type="button" id="btn-nas-import" class="flex-1 px-2 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-[10px] transition">Import from NAS</button>
+              <button type="button" id="btn-nas-saveproj" class="flex-1 px-2 py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 text-zinc-100 font-bold text-[10px] transition">Save project to NAS</button>
+            </div>`;
+          container.appendChild(nasCard);
+          nasCard.querySelector('#btn-nas-import').onclick = () => window.PikiNAS.openPicker('import');
+          nasCard.querySelector('#btn-nas-saveproj').onclick = () => window.PikiNAS.openPicker('save-project');
+        }
 
         // Import from any public HTTPS URL (images, videos, audio)
         const urlBox = document.createElement('div');
@@ -5220,6 +5266,7 @@
       instagram: { label: 'Export & Open Instagram', badge: 'Instagram Reels / Post',     url: 'https://www.instagram.com/',                          ar: '9:16', res: '1080', fps: '30', bitrate: 12, tags: '#reels #instagram #pikistudio' },
       facebook:  { label: 'Export & Open Facebook',  badge: 'Facebook Video Preset',      url: 'https://www.facebook.com/',                           ar: '1:1',  res: '1080', fps: '30', bitrate: 12, tags: '#facebook #pikistudio' },
       x:         { label: 'Export & Open X',         badge: 'X / Twitter Video Preset',   url: 'https://x.com/compose/post',                          ar: '16:9', res: '1080', fps: '30', bitrate: 10, tags: '#video #pikistudio' },
+      kirranas:  { label: 'Export to KirraNAS',    badge: 'KirraNAS',                url: null },
       anywhere:  { label: 'Export & Share Anywhere', badge: 'Share to Any App / Device',  url: null,                                                  ar: null,   res: '1080', fps: '30', bitrate: 12, tags: '#pikistudio' },
     };
 
@@ -5261,8 +5308,10 @@
       });
       const socialFields = document.getElementById('export-social-fields');
       const startBtn = document.getElementById('btn-start-export');
-      if (dest === 'device') {
+      if (dest === 'device' || dest === 'kirranas') {
         socialFields.classList.add('hidden');
+      } else if (dest === 'kirranas') {
+        // NAS export keeps the user's chosen resolution/format settings.
       } else {
         socialFields.classList.remove('hidden');
         document.getElementById('social-preset-badge').textContent = cfg.badge;
@@ -5316,6 +5365,14 @@
     }
 
     async function runExport() {
+      if (exportDestination === 'kirranas' && window.PikiNAS && window.PikiNAS.enabled && !window.PikiNAS.exportFolder) {
+        document.getElementById('modal-export').classList.add('hidden');
+        window.PikiNAS.openPicker('save-export', () => {
+          document.getElementById('modal-export').classList.remove('hidden');
+          runExport();
+        });
+        return;
+      }
       const targetH = parseInt(document.getElementById('export-resolution').value, 10) || 1080;
       const fps = parseInt(document.getElementById('export-fps').value, 10) || 30;
       const format = document.getElementById('export-format').value;
@@ -5329,6 +5386,17 @@
 
       if (format === 'png') {
         renderFrame(state.playhead, expCtx, dims.w, dims.h);
+        if (exportDestination === 'kirranas' && window.PikiNAS && window.PikiNAS.enabled) {
+          const blob = await new Promise(r => expCanvas.toBlob(r, 'image/png'));
+          const res = await window.PikiNAS.uploadToFolder(blob, `${safeFilename()}-${targetH}p.png`, (pct) => {
+            const w = document.getElementById('export-progress-wrap'); w.classList.remove('hidden');
+            document.getElementById('export-progress-bar').style.width = pct + '%';
+            document.getElementById('export-percent-text').textContent = pct + '%';
+            document.getElementById('export-status-text').textContent = 'Saving PNG to KirraNAS…';
+          });
+          window.PikiNAS.showExportResult(res);
+          return;
+        }
         const url = expCanvas.toDataURL('image/png');
         triggerDownload(url, `${safeFilename()}-${targetH}p.png`);
         showToast(`Exported ${dims.w}×${dims.h} PNG snapshot!`, 'success');
@@ -5398,6 +5466,15 @@
         const captionDesc = (document.getElementById('social-desc-input')?.value || '').trim();
         const combinedCaption = [captionTitle, captionDesc].filter(Boolean).join('\n\n');
 
+        if (exportDestination === 'kirranas' && window.PikiNAS && window.PikiNAS.enabled) {
+          statusTxt.textContent = 'Saving video to KirraNAS…';
+          const res = await window.PikiNAS.uploadToFolder(blob, fileName, (pct) => {
+            progressBar.style.width = pct + '%'; pctTxt.textContent = pct + '%';
+          });
+          isExporting = false; startBtn.disabled = false;
+          window.PikiNAS.showExportResult(res);
+          return;
+        }
         let sharedViaNative = false;
         if (exportDestination !== 'device' && navigator.share && navigator.canShare) {
           try {
@@ -5475,8 +5552,8 @@
     }
 
     /* ---------------- SAVE / LOAD PROJECT JSON ---------------- */
-    function saveProjectFile() {
-      const data = {
+    function projectFileData() {
+      return {
         app: 'PikiStudio',
         version: '1.0',
         projectName: state.projectName,
@@ -5488,7 +5565,9 @@
         showSafeZones: !!state.showSafeZones,
         beatMarkers: [...(state.beatMarkers || [])],
       };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    }
+    function saveProjectFile() {
+      const blob = new Blob([JSON.stringify(projectFileData(), null, 2)], { type: 'application/json' });
       triggerDownload(URL.createObjectURL(blob), `${safeFilename()}.pikistudio.json`);
       saveCurrentProjectToLibrary(true);
       showToast('Project saved locally & to Home', 'success');
@@ -5742,6 +5821,203 @@
       deferredInstallPrompt = null;
       document.getElementById('btn-pwa-install').classList.add('hidden');
     };
+
+    /* ---------------- KIRRANAS INTEGRATION (v0.5.0) ----------------
+       Active only when PikiStudio is served by KirraNAS at
+       /apps/pikistudio/ behind the KirraNAS login. Standalone (GitHub
+       Pages, local file/server) hides every NAS control and keeps
+       working fully offline — no NAS requests are made. */
+    window.PikiNAS = (() => {
+      const onKirraNAS = /(^|\/)apps\/pikistudio(\/|$)/.test(location.pathname);
+      const api = {
+        enabled: false, me: null, exportFolder: null,
+        mode: 'import', curPath: '', parent: null, onChoose: null,
+      };
+      const $ = id => document.getElementById(id);
+      const fmtSize = n => n == null ? '' : n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : n < 1073741824 ? (n/1048576).toFixed(1) + ' MB' : (n/1073741824).toFixed(2) + ' GB';
+      async function apiJson(path) {
+        const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store' });
+        if (r.status === 401) throw new Error('KirraNAS login required — reload and sign in with KirraNAS.');
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.ok === false) throw new Error(j.error || ('KirraNAS error ' + r.status));
+        return j;
+      }
+      function setStatus(msg, isErr) {
+        const el = $('nas-status'); if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'text-[11px] leading-relaxed ' + (isErr ? 'text-red-300' : 'text-zinc-400');
+      }
+      function setProgress(pct, text) {
+        const w = $('nas-progress-wrap'); if (!w) return;
+        if (pct == null) { w.classList.add('hidden'); return; }
+        w.classList.remove('hidden');
+        $('nas-progress-bar').style.width = pct + '%';
+        $('nas-progress-pct').textContent = pct + '%';
+        if (text) $('nas-progress-text').textContent = text;
+      }
+      async function browse(path) {
+        setStatus('Loading…');
+        try {
+          const j = await apiJson('/api/pikistudio/list?path=' + encodeURIComponent(path || ''));
+          api.curPath = j.path; api.parent = j.parent;
+          $('nas-path').textContent = j.path;
+          $('nas-up').disabled = !j.parent;
+          $('nas-up').classList.toggle('opacity-40', !j.parent);
+          const box = $('nas-entries'); box.innerHTML = '';
+          if (!j.entries.length) box.innerHTML = '<p class="text-[11px] text-zinc-500 py-2">This folder is empty.</p>';
+          for (const e of j.entries) {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700/70 text-left transition';
+            const icon = e.dir ? '📁' : e.media === 'video' ? '🎬' : e.media === 'image' ? '🖼️' : e.media === 'audio' ? '🎵' : '📄';
+            const hint = e.dir ? 'Open folder' : (api.mode === 'import' && e.media ? 'Import' : '');
+            row.innerHTML = `<span class="shrink-0">${icon}</span><span class="min-w-0 flex-1 truncate text-zinc-100">${escapeHtml(e.name)}</span><span class="shrink-0 text-[10px] text-zinc-500">${e.dir ? '' : fmtSize(e.size)}</span>${hint ? `<span class="shrink-0 text-[10px] font-bold text-emerald-300">${hint}</span>` : ''}`;
+            row.onclick = () => {
+              if (e.dir) browse(joinPath(api.curPath, e.name));
+              else if (api.mode === 'import' && e.media) importFile(joinPath(api.curPath, e.name), e.name);
+              else setStatus(api.mode === 'import' ? 'That file type cannot be imported as media.' : 'Pick a folder, then use the button below.');
+            };
+            box.appendChild(row);
+          }
+          setStatus(api.mode === 'import'
+            ? 'Open a folder, then tap a video, photo or audio file to import it into this project.'
+            : 'Open the folder to save into, then confirm below.');
+        } catch (err) { setStatus(err.message, true); }
+      }
+      const joinPath = (base, name) => (base === '/' ? '' : base.replace(/\/$/, '')) + '/' + name;
+      async function importFile(path, name) {
+        setProgress(0, 'Importing ' + name + ' from KirraNAS…');
+        try {
+          const blob = await downloadBlob(path, pct => setProgress(pct, 'Importing ' + name + ' from KirraNAS…'));
+          const file = new File([blob], name, { type: blob.type || '' });
+          handleUploadedFiles([file]);
+          setProgress(100, 'Imported ' + name);
+          setStatus('✅ Imported "' + name + '" from ' + path + ' — it is on your timeline and saved in this browser project.');
+          setTimeout(() => { $('modal-nas').classList.add('hidden'); setProgress(null); }, 900);
+        } catch (err) { setProgress(null); setStatus('Import failed: ' + err.message, true); }
+      }
+      function downloadBlob(path, onPct) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('GET', '/api/pikistudio/download?path=' + encodeURIComponent(path));
+          xhr.responseType = 'blob'; xhr.withCredentials = true;
+          xhr.onprogress = e => { if (e.lengthComputable && onPct) onPct(Math.round(e.loaded / e.total * 100)); };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response);
+            else reject(new Error('KirraNAS returned ' + xhr.status + (xhr.status === 401 ? ' (login required)' : '')));
+          };
+          xhr.onerror = () => reject(new Error('could not reach KirraNAS'));
+          xhr.send();
+        });
+      }
+      // Raw-body upload with real progress; KirraNAS checks the session,
+      // folder permissions and writes atomically. Returns {ok,path,size}
+      // or {ok:false,error} — never throws for a server refusal.
+      api.uploadToFolder = (blob, filename, onPct) => new Promise(resolve => {
+        const folder = api.exportFolder || api.curPath;
+        if (!folder) { resolve({ ok: false, error: 'No NAS folder chosen.' }); return; }
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/pikistudio/upload?path=' + encodeURIComponent(folder) + '&name=' + encodeURIComponent(filename));
+        xhr.withCredentials = true;
+        xhr.setRequestHeader('X-KirraNAS', '1');
+        xhr.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+        xhr.upload.onprogress = e => { if (e.lengthComputable && onPct) onPct(Math.round(e.loaded / e.total * 100)); };
+        xhr.onload = () => {
+          let j = {}; try { j = JSON.parse(xhr.responseText); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300 && j.ok) resolve(j);
+          else resolve({ ok: false, error: j.error || ('KirraNAS returned ' + xhr.status) });
+        };
+        xhr.onerror = () => resolve({ ok: false, error: 'could not reach KirraNAS' });
+        xhr.send(blob);
+      });
+      api.showExportResult = (res) => {
+        const el = $('export-nas-result');
+        el.classList.remove('hidden');
+        if (res && res.ok) {
+          el.textContent = '✅ Saved to KirraNAS: ' + res.path + ' (' + fmtSize(res.size) + '). Find it in KirraNAS File Manager or your share.';
+          el.className = 'px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[11px] leading-relaxed';
+          showToast('Saved to KirraNAS: ' + res.path, 'success');
+        } else {
+          el.textContent = '⚠ Could not save to KirraNAS: ' + ((res && res.error) || 'unknown error') + ' — your export was not lost: switch destination to Device and export again.';
+          el.className = 'px-3 py-2 rounded-lg bg-red-500/15 border border-red-400/40 text-red-200 text-[11px] leading-relaxed';
+          showToast('NAS save failed: ' + ((res && res.error) || ''), 'error');
+        }
+        $('export-progress-wrap').classList.add('hidden');
+      };
+      async function saveProjectHere() {
+        const name = safeFilename() + '.pikistudio.json';
+        setProgress(0, 'Saving project to KirraNAS…');
+        const blob = new Blob([JSON.stringify(projectFileData(), null, 2)], { type: 'application/json' });
+        const prev = api.exportFolder; api.exportFolder = api.curPath;
+        const res = await api.uploadToFolder(blob, name, pct => setProgress(pct, 'Saving project to KirraNAS…'));
+        api.exportFolder = prev;
+        if (res.ok) {
+          setProgress(100, 'Project saved');
+          setStatus('✅ Project saved to ' + res.path + ' (' + fmtSize(res.size) + ').');
+          saveCurrentProjectToLibrary(true);
+          showToast('Project saved to KirraNAS: ' + res.path, 'success');
+        } else { setProgress(null); setStatus('Save failed: ' + res.error, true); }
+      }
+      api.openPicker = async (mode, onChoose) => {
+        if (!api.enabled) { showToast('KirraNAS is not available in standalone PikiStudio.', 'error'); return; }
+        api.mode = mode || 'import'; api.onChoose = onChoose || null;
+        $('nas-title').textContent = api.mode === 'import' ? 'Import media from KirraNAS'
+          : api.mode === 'save-project' ? 'Save project to KirraNAS' : 'Export video to KirraNAS — choose folder';
+        $('nas-choose').classList.toggle('hidden', api.mode !== 'save-export');
+        $('nas-save-project').classList.toggle('hidden', api.mode === 'save-export');
+        $('modal-nas').classList.remove('hidden');
+        lucide.createIcons();
+        const start = api.curPath || (api.me && api.me.home) || '/srv';
+        await browse(start);
+        if (!api.curPath && start !== '/srv') {
+          // Home folder may not exist yet for a new user: fall back to
+          // pools instead of leaving an empty picker.
+          await browse('/srv');
+          setStatus('Your home folder (' + start + ') does not exist yet, so pools are shown. Ask an admin to create your home folder, or save to a pool/share folder.');
+        }
+      };
+      async function init() {
+        if (!onKirraNAS) return; // standalone: hide NAS UI, zero NAS requests
+        try {
+          api.me = await apiJson('/api/pikistudio/me');
+        } catch (err) {
+          // Served by KirraNAS but session/API problem: say so honestly.
+          const b = $('btn-nas'); b.classList.remove('hidden'); b.classList.add('flex');
+          $('btn-nas-label').textContent = 'NAS ⚠';
+          b.title = 'KirraNAS: ' + err.message;
+          b.onclick = () => showToast(err.message, 'error');
+          return;
+        }
+        api.enabled = true;
+        const b = $('btn-nas'); b.classList.remove('hidden'); b.classList.add('flex');
+        $('btn-nas-label').textContent = 'NAS · ' + api.me.username;
+        b.title = 'KirraNAS (' + api.me.username + '): import media, save project/video to your NAS';
+        b.onclick = () => api.openPicker('import');
+        const dest = $('export-dest-kirranas'); if (dest) dest.classList.remove('hidden');
+        $('nas-user').textContent = 'Signed in to KirraNAS as ' + api.me.username + ' (' + api.me.role + '). Your home folder, pools and shares you can access are listed below.';
+        const sc = $('nas-shortcuts'); sc.innerHTML = '';
+        for (const s of (api.me.shortcuts || [])) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-zinc-100 font-semibold transition';
+          btn.textContent = s.name;
+          btn.title = s.path;
+          btn.onclick = () => browse(s.path);
+          sc.appendChild(btn);
+        }
+        $('nas-up').onclick = () => { if (api.parent) browse(api.parent); };
+        $('nas-save-project').onclick = saveProjectHere;
+        $('nas-choose').onclick = () => {
+          api.exportFolder = api.curPath;
+          $('modal-nas').classList.add('hidden');
+          showToast('Export folder: ' + api.exportFolder, 'success');
+          if (api.onChoose) { const cb = api.onChoose; api.onChoose = null; cb(); }
+        };
+        if (state.activeTab === 'media') renderLeftDrawer();
+      }
+      window.addEventListener('load', init);
+      return api;
+    })();
 
     /* ---------------- INIT ---------------- */
     window.addEventListener('load', () => {
