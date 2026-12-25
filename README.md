@@ -73,7 +73,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.5.2
+## Features in v0.6.0
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -151,7 +151,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
   - **Noise reduction** toggle per audio/video clip: 120 Hz high-pass
     plus a dynamics gate-style compressor, in preview and export
 
-## On KirraNAS (v0.5.2)
+## On KirraNAS (v0.6.0)
 
 PikiStudio is a built-in KirraNAS app — no Docker, no extra install, no
 separate account. On your NAS open **Installed Apps → PikiStudio**
@@ -171,6 +171,22 @@ Inside KirraNAS you also get:
 - **Export → KirraNAS destination**: pick a NAS folder, export as
   usual; the rendered MP4/WebM/PNG is saved to that folder with upload
   progress and the exact saved path shown in the export window.
+- **Python render engine (v0.6.0)**: in Export, pick **KirraNAS
+  engine** to render with FFmpeg on the NAS instead of realtime in
+  your browser — background job with progress/ETA/cancel, result saved
+  to your chosen NAS folder with the exact path and actual-vs-estimate
+  time shown. Built in and zero-setup on KirraNAS (FFmpeg ships with
+  its installer); optional native systemd / Docker service and a
+  desktop CLI live in [`render-engine/`](render-engine/README.md) +
+  [`pikirender.py`](pikirender.py). Before rendering, a **preflight**
+  lists every approximation for you to confirm — built-in synth
+  music/SFX and browser TTS are silent in engine renders, procedural
+  scenes/green-screens and some animations/effects are approximated,
+  speed ramps use average speed; caps are 200 clips / 2 hours /
+  2160p / 8 GB staged media. NAS media is referenced in place
+  (permissions checked), device media uploads into your job's private
+  staging, the server never fetches URLs, and jobs are private to
+  you. Browser export always stays available, including on failure.
 
 Standalone PikiStudio (this repo on GitHub Pages, a local server or a
 file) hides all NAS controls, makes no NAS requests, and keeps working
@@ -178,11 +194,11 @@ fully offline exactly as before. Concept and creation: Arib Mahmud.
 
 ## Known gaps / roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). Planned direction (not a current
-feature): the editor stays HTML/PWA everywhere, with an optional Python
-render engine behind it on KirraNAS/desktop — FFmpeg background rendering,
-true 4K/exact codecs, batch export, proxies and local AI features —
-while browser export remains the always-available fallback. In short:
+See [docs/ROADMAP.md](docs/ROADMAP.md). The editor stays HTML/PWA
+everywhere; the optional Python render engine behind it on
+KirraNAS/desktop shipped in v0.6.0 (above). Planned next: batch export,
+proxies and local AI features — while browser export remains the
+always-available fallback. In short:
 background removal beyond
 chroma key is deferred — doing it well in-browser needs a large ML model
 download, which would break the zero-external-requests offline promise;
