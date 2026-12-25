@@ -73,7 +73,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
 - **Android (Chrome):** tap `⋮` → **Install app / Add to Home screen**.
 - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
 
-## Features in v0.5.1
+## Features in v0.5.2
 
 - Home page with **New Project** and a local **Existing Projects** library
 - **Durable autosave**: projects *and imported media* are stored in
@@ -107,6 +107,17 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
   that cannot encode MP4, PikiStudio says so in the export dialog and saves
   an honestly-named `.webm` file instead — never a renamed WebM. Audio codec
   inside MP4 depends on the browser (AAC where supported, otherwise Opus)
+- **Live export estimate (v0.5.2)**: the export dialog shows project
+  length, output dimensions/fps/format (including the honest
+  MP4→WebM fallback), frame count, estimated render time and file
+  size, updating as you change any setting or destination. Browser
+  export is realtime capture, so the estimate is about the project
+  length, shown as a range widened by resolution/fps/effects/clip
+  load and a per-device speed factor learned from your past exports
+  on that device. Size is (video bitrate + ~192 kbps audio) × length
+  (PNG: a rough dimensions-based guess). During export the progress
+  line shows elapsed time and time left; afterwards it reports the
+  actual time and size next to the estimate
 - Share/export presets that open the platform upload page or the device
   share sheet; no login tokens are stored
 - **Fully offline (v0.4.0)**: Tailwind, Lucide icons and the Inter font are
@@ -140,7 +151,7 @@ Serve/host this folder over HTTP(S), open it in Chrome, Edge or Safari, then:
   - **Noise reduction** toggle per audio/video clip: 120 Hz high-pass
     plus a dynamics gate-style compressor, in preview and export
 
-## On KirraNAS (v0.5.1)
+## On KirraNAS (v0.5.2)
 
 PikiStudio is a built-in KirraNAS app — no Docker, no extra install, no
 separate account. On your NAS open **Installed Apps → PikiStudio**
