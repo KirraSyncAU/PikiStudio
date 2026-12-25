@@ -504,6 +504,11 @@ the editor top bar shows this list in-app.
 credit — **Concept and creation: Arib Mahmud** — and a link back to
 this guide.*
 
+*Coming later (planned, not in the app yet): an optional render engine
+for KirraNAS/desktop for faster background exports and local AI
+features — the editor and browser export you use today stay as they
+are. See the [roadmap](ROADMAP.md).*
+
 *PikiStudio — concept and creation by **Arib Mahmud**; a KirraSyncAU
 project. Free and open source (MIT). See also the
 [roadmap](ROADMAP.md) and [documentation index](README.md).*

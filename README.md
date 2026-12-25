@@ -167,7 +167,12 @@ fully offline exactly as before. Concept and creation: Arib Mahmud.
 
 ## Known gaps / roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). In short: background removal beyond
+See [docs/ROADMAP.md](docs/ROADMAP.md). Planned direction (not a current
+feature): the editor stays HTML/PWA everywhere, with an optional Python
+render engine behind it on KirraNAS/desktop — FFmpeg background rendering,
+true 4K/exact codecs, batch export, proxies and local AI features —
+while browser export remains the always-available fallback. In short:
+background removal beyond
 chroma key is deferred — doing it well in-browser needs a large ML model
 download, which would break the zero-external-requests offline promise;
 chroma key remains the built-in tool. Voice auto-captions depend on browser
