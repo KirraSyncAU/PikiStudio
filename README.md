@@ -37,8 +37,10 @@ editing, captions/auto-captions, templates/stickers, MP4/WebM export,
 offline use, KirraNAS import/save/export, privacy, honest limits,
 troubleshooting and shortcuts. See also the
 [documentation index](docs/README.md) and [roadmap](docs/ROADMAP.md).
-The guide is also linked from inside the app (tap the PikiStudio logo
-→ About → User Guide).
+The guide is also linked from inside the app (**Help → About →
+User Guide**; the small `v0.6.0` version label and the PikiStudio logo
+open the same dialog). Version history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 ![PikiStudio editor with the demo project: media library, preview, inspector and multi-track timeline](docs/screenshots/editor-desktop.svg)
 

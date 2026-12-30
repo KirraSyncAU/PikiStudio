@@ -260,10 +260,11 @@
       <button id="btn-go-home" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-300 hover:text-white border border-surface-700 transition shrink-0" title="Back to Home & Projects">
         <i data-lucide="home" class="w-4 h-4"></i>
       </button>
-      <button id="btn-about" class="flex items-center gap-2 shrink-0 group focus:outline-none" title="About PikiStudio (Open Source)">
+      <button id="btn-about" class="flex items-center gap-2 shrink-0 group focus:outline-none" title="Help → About PikiStudio (Open Source)">
         <img src="assets/logo.svg" alt="PikiStudio logo" class="w-7 h-7 rounded-lg shadow-lg shadow-purple-500/30 group-hover:scale-105 transition" />
         <span class="font-extrabold tracking-tight text-sm sm:text-base bg-gradient-to-r from-yellow-200 to-purple-300 bg-clip-text text-transparent">PikiStudio</span>
       </button>
+      <button id="btn-version" type="button" class="shrink-0 text-[10px] font-medium text-zinc-500 hover:text-yellow-300 transition" title="Help → About PikiStudio">v0.6.0</button>
       <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/35 whitespace-nowrap">
         <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span> Free • No Watermark
       </span>
@@ -294,6 +295,9 @@
 
     <!-- Right: Save/Load + Mobile Inspector + Export -->
     <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-help" class="flex items-center gap-1 p-1.5 sm:px-2 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white transition" title="Help → About PikiStudio">
+        <i data-lucide="circle-help" class="w-4 h-4"></i><span class="hidden sm:inline text-xs font-medium">Help</span>
+      </button>
       <button id="btn-shortcuts" class="hidden sm:flex p-1.5 rounded-md hover:bg-surface-700 text-zinc-400 hover:text-white transition" title="Keyboard Shortcuts">
         <i data-lucide="keyboard" class="w-4 h-4"></i>
       </button>
@@ -796,20 +800,21 @@
     </div>
   </div>
 
-  <!-- ABOUT MODAL -->
+  <!-- HELP → ABOUT MODAL -->
   <div id="modal-about" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface-900 border border-surface-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-surface-700/80 flex items-center justify-between">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-surface-700/80 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <img src="assets/logo.svg" alt="PikiStudio logo" class="w-8 h-8 rounded-lg" />
           <div>
-            <h2 class="font-extrabold text-base leading-tight">PikiStudio Studio</h2>
-            <p class="text-[11px] text-yellow-300 font-medium">Open Source • MIT License • v0.6.0</p>
+            <h2 class="font-extrabold text-base leading-tight">Help → About PikiStudio</h2>
+            <p class="text-[11px] text-yellow-300 font-medium">Version 0.6.0 • Build: web app + Python render engine</p>
+            <p class="text-[11px] text-zinc-400">Open Source • MIT License</p>
           </div>
         </div>
         <button data-close="modal-about" class="p-1 rounded-lg hover:bg-surface-700 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed">
+      <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed overflow-y-auto">
         <p><strong>PikiStudio</strong> is a free, open-source, browser-based video editor designed to run smoothly on any device—desktop, tablet, or phone—with <strong>no subscriptions, no watermarks, no accounts, and no tracking</strong>.</p>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60">
@@ -829,8 +834,20 @@
             <div class="text-[11px] text-zinc-400">Real-time green screen tool</div>
           </div>
         </div>
-        <p><strong>Concept and creation: Arib Mahmud.</strong> Developed as a KirraSyncAU project.</p>
-        <p><a href="docs/USER-GUIDE.md" target="_blank" rel="noopener" class="text-yellow-300 font-semibold underline underline-offset-2 hover:text-yellow-200">📖 User Guide with screenshots</a> <span class="text-zinc-500">(opens the guide; on KirraNAS it opens from this app, standalone from the same folder/repo)</span></p>
+        <p><strong>Concept and creation: Arib Mahmud</strong> (it began as his PikiSpace / PikiCut video editor). Developed as a KirraSyncAU project.</p>
+        <p>Copyright (c) 2026 Arib Mahmud (KirraSyncAU) • MIT License — see <a href="LICENSE" target="_blank" rel="noopener" class="text-yellow-300 font-semibold underline underline-offset-2 hover:text-yellow-200">LICENSE</a> and <a href="COPYRIGHT.md" target="_blank" rel="noopener" class="text-yellow-300 font-semibold underline underline-offset-2 hover:text-yellow-200">COPYRIGHT.md</a>. Copyright contact: <a href="mailto:KirraSyncAU@gmail.com" class="text-yellow-300 font-semibold underline underline-offset-2 hover:text-yellow-200">KirraSyncAU@gmail.com</a></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a href="docs/USER-GUIDE.md" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">📖 User Guide</span><br /><span class="text-[11px] text-zinc-400">Help with screenshots</span></a>
+          <a href="https://github.com/KirraSyncAU/PikiStudio" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">GitHub repository</span><br /><span class="text-[11px] text-zinc-400">KirraSyncAU/PikiStudio</span></a>
+          <a href="https://github.com/KirraSyncAU" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">KirraSyncAU</span><br /><span class="text-[11px] text-zinc-400">GitHub organisation</span></a>
+          <a href="https://github.com/KirraSyncAU/PikiStudio/releases" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">Releases / updates</span><br /><span class="text-[11px] text-zinc-400">Latest published versions</span></a>
+          <a href="CHANGELOG.md" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">Changelog</span><br /><span class="text-[11px] text-zinc-400">What changed, per version</span></a>
+          <a href="https://github.com/KirraSyncAU/PikiStudio/issues" target="_blank" rel="noopener" class="p-2.5 rounded-lg bg-surface-800 border border-surface-700/60 hover:border-yellow-400/50 transition"><span class="font-semibold text-white">Report an issue</span><br /><span class="text-[11px] text-zinc-400">Bugs &amp; feature requests</span></a>
+        </div>
+        <button id="btn-copy-sysinfo" type="button" class="w-full py-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-zinc-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i> Copy system info (no secrets, no project data)
+        </button>
+        <p class="text-[10px] text-zinc-500">System info includes only the app version/build, browser, language, screen/viewport size, online/standalone state and media-API support — never your project, media, account or tokens. Paste it into a GitHub issue if it helps.</p>
       </div>
     </div>
   </div>
@@ -5924,7 +5941,29 @@
       }
     };
     document.getElementById('btn-shortcuts').onclick = () => document.getElementById('modal-shortcuts').classList.remove('hidden');
-    document.getElementById('btn-about').onclick = () => document.getElementById('modal-about').classList.remove('hidden');
+    const openAbout = () => document.getElementById('modal-about').classList.remove('hidden');
+    document.getElementById('btn-about').onclick = openAbout;
+    document.getElementById('btn-help').onclick = openAbout;
+    document.getElementById('btn-version').onclick = openAbout;
+    document.getElementById('btn-copy-sysinfo').onclick = () => {
+      const info = [
+        'PikiStudio system info',
+        'Version: 0.6.0',
+        'Build: web app + Python render engine',
+        'Repository: https://github.com/KirraSyncAU/PikiStudio',
+        `Browser: ${navigator.userAgent}`,
+        `Language: ${navigator.language || 'unknown'}`,
+        `Screen: ${window.screen ? `${window.screen.width}x${window.screen.height}` : 'unknown'}`,
+        `Viewport: ${window.innerWidth}x${window.innerHeight}`,
+        `Online: ${navigator.onLine ? 'yes' : 'no'}`,
+        `Installed/standalone: ${window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? 'yes' : 'no'}`,
+        `MediaRecorder: ${typeof MediaRecorder !== 'undefined' ? 'supported' : 'not supported'}`,
+        `WebCodecs VideoEncoder: ${typeof VideoEncoder !== 'undefined' ? 'supported' : 'not supported'}`,
+        `IndexedDB: ${typeof indexedDB !== 'undefined' ? 'supported' : 'not supported'}`,
+      ].join('\n');
+      copyTextSafe(info);
+      showToast('System info copied — no secrets or project data included', 'success');
+    };
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => {
         isExporting = false;
