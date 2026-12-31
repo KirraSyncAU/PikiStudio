@@ -11,6 +11,23 @@ developed as a KirraSyncAU project.
 
 **Concept and creation: Arib Mahmud.**
 
+
+<!-- kirra-e8-security -->
+## 🛡 Security first — Essential Eight aligned
+
+![Security first](https://img.shields.io/badge/Security-first-6d28d9) ![Essential Eight aligned](https://img.shields.io/badge/Essential%20Eight-aligned-0f766e) ![Password recovery](https://img.shields.io/badge/Password-recovery%20added-16a34a) ![No backdoor](https://img.shields.io/badge/No-backdoor%20%2F%20no%20default%20password-b91c1c)
+
+**PikiStudio is built security-first, following the Australian Cyber Security Centre (ACSC) Essential Eight.** Security is not an add-on: it is part of the KirraSyncAU Build SOP applied to every project — secure sign-in, least-privilege access, patching, backups, audit logging, and plain-English guidance for normal users. *(Essential Eight aligned/followed — this is a design and build standard, not a formal ACSC certification.)*
+
+- **Local-first, no account needed** — projects stay on your device, so there is no app password to steal or forget.
+- **Password recovery where a KirraNAS connection is used** — one-use recovery codes shown once at setup (copy / download / print, saved-securely tick), TOTP two-factor authentication, and NAS-admin/console recovery for the owner. **No backdoor and no default/master password.**
+- **Essential Eight in practice** — application control and patching guidance, restricted admin privileges, multi-factor authentication, regular backups with restore testing, and hardening defaults are built into setup, Pre-Install/Post-Install and Help guidance across KirraSyncAU apps.
+
+![PikiStudio secure sign-in — password eye, strength meter, Essential Eight card and password recovery](docs/screenshots/login-essential-eight.svg)
+
+📖 Full guide: [docs/ACCOUNT-RECOVERY.md](docs/ACCOUNT-RECOVERY.md) — recovery codes, 2FA, SSO/console reset, and what to do if you are locked out.
+<!-- /kirra-e8-security -->
+
 ## Use it live (web app)
 
 **Live link: https://kirrasyncau.github.io/PikiStudio/**
